@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "boraduo",
+  "project_id": "ef77602f-3943-4eb4-94f5-f3b29b21d526"
+}
