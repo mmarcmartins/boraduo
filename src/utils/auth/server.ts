@@ -1,0 +1,286 @@
+import type { AuthProvider, AuthSession } from "../../types.ts";
+import {
+  createAuthClient,
+  parseDevOutcome,
+  readAuthClientConfig,
+  type AuthClient,
+  type DevSessionKey,
+} from "./client.ts";
+import {
+  parseAuthErrorParams,
+  parseAuthProvider,
+  resolvePostAuthDestination,
+  resolveRouteGuardRedirect,
+} from "./routing.ts";
+
+export const AUTH_SESSION_COOKIE = "boraduo_session";
+export const AUTH_LAST_PROVIDER_COOKIE = "boraduo_last_provider";
+
+const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+const LAST_PROVIDER_MAX_AGE_SECONDS = 60 * 10;
+const UNAUTHENTICATED: AuthSession = { status: "unauthenticated" };
+
+export interface CookieSetOptions {
+  httpOnly?: boolean;
+  sameSite?: "lax" | "strict" | "none";
+  path?: string;
+  maxAge?: number;
+  secure?: boolean;
+}
+
+export interface CookieStore {
+  get(name: string): { value: string } | undefined;
+  set(name: string, value: string, options?: CookieSetOptions): void;
+}
+
+export interface AuthEnv {
+  PUBLIC_AUTH_ADAPTER?: string;
+  API_URL?: string;
+  DEV?: boolean;
+}
+
+function cookieOptions(url: URL, maxAge: number): CookieSetOptions {
+  return {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge,
+    secure: url.protocol === "https:",
+  };
+}
+
+function clearAuthCookie(cookies: CookieStore, name: string, url: URL): void {
+  cookies.set(name, "", cookieOptions(url, 0));
+}
+
+function redirectResponse(location: string): Response {
+  return new Response(null, {
+    status: 302,
+    headers: { location },
+  });
+}
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+function buildErrorRedirect(
+  reason: string,
+  provider: AuthProvider | null,
+): string {
+  const params = new URLSearchParams();
+  if (provider) {
+    params.set("provider", provider);
+  }
+  params.set("reason", reason);
+  return `/auth/error?${params.toString()}`;
+}
+
+export async function resolveRequestSession(
+  cookies: CookieStore,
+  getClient: () => AuthClient,
+): Promise<AuthSession> {
+  const token = cookies.get(AUTH_SESSION_COOKIE)?.value;
+  if (!token) {
+    return UNAUTHENTICATED;
+  }
+  try {
+    return await getClient().fetchSession(token);
+  } catch {
+    return UNAUTHENTICATED;
+  }
+}
+
+export async function handleSessionMiddleware(params: {
+  url: URL;
+  cookies: CookieStore;
+  locals: { session: AuthSession };
+  getClient: () => AuthClient;
+  next: () => Promise<Response>;
+  redirect: (path: string, status?: 302) => Response;
+}): Promise<Response> {
+  const session = await resolveRequestSession(params.cookies, params.getClient);
+  params.locals.session = session;
+  const target = resolveRouteGuardRedirect(session, params.url.pathname);
+  if (target) {
+    return params.redirect(target, 302);
+  }
+  return params.next();
+}
+
+export function handleAuthStart(params: {
+  url: URL;
+  cookies: CookieStore;
+  env: AuthEnv;
+  client?: AuthClient;
+}): Response {
+  const provider = parseAuthProvider(params.url.searchParams.get("provider"));
+  if (!provider) {
+    return jsonResponse({ error: "invalid_provider" }, 400);
+  }
+
+  const config = readAuthClientConfig(params.env);
+  const client = params.client ?? createAuthClient(config);
+  const callbackUrl = new URL("/api/auth/callback", params.url.origin);
+  const devOutcome =
+    config.adapter === "dev"
+      ? (parseDevOutcome(params.url.searchParams.get("outcome")) ?? undefined)
+      : undefined;
+
+  params.cookies.set(
+    AUTH_LAST_PROVIDER_COOKIE,
+    provider,
+    cookieOptions(params.url, LAST_PROVIDER_MAX_AGE_SECONDS),
+  );
+
+  const destination = client.authorizeUrl(provider, callbackUrl, devOutcome);
+  return redirectResponse(destination.toString());
+}
+
+export async function handleAuthCallback(params: {
+  url: URL;
+  cookies: CookieStore;
+  env: AuthEnv;
+  client?: AuthClient;
+}): Promise<Response> {
+  const fallbackProvider = parseAuthProvider(
+    params.cookies.get(AUTH_LAST_PROVIDER_COOKIE)?.value,
+  );
+  const queryProvider = parseAuthProvider(
+    params.url.searchParams.get("provider"),
+  );
+  const provider = queryProvider ?? fallbackProvider;
+
+  if (
+    params.url.searchParams.has("error") ||
+    params.url.searchParams.has("reason")
+  ) {
+    const parsed = parseAuthErrorParams(params.url.searchParams);
+    return redirectResponse(
+      buildErrorRedirect(parsed.reason, parsed.provider ?? provider),
+    );
+  }
+
+  const code = params.url.searchParams.get("code");
+  if (!code) {
+    return redirectResponse(buildErrorRedirect("provider_error", provider));
+  }
+
+  const client =
+    params.client ?? createAuthClient(readAuthClientConfig(params.env));
+  const callbackUrl = new URL("/api/auth/callback", params.url.origin);
+
+  let grant;
+  try {
+    grant = await client.exchangeCode(code, callbackUrl);
+  } catch {
+    return redirectResponse(buildErrorRedirect("server_error", provider));
+  }
+
+  if (grant.session.status === "unauthenticated") {
+    return redirectResponse(buildErrorRedirect("server_error", provider));
+  }
+
+  params.cookies.set(
+    AUTH_SESSION_COOKIE,
+    grant.token,
+    cookieOptions(params.url, SESSION_MAX_AGE_SECONDS),
+  );
+  clearAuthCookie(params.cookies, AUTH_LAST_PROVIDER_COOKIE, params.url);
+
+  return redirectResponse(resolvePostAuthDestination(grant.session));
+}
+
+function wantsFormRedirect(request: Request): boolean {
+  const contentType = request.headers.get("content-type") ?? "";
+  if (
+    contentType.includes("application/x-www-form-urlencoded") ||
+    contentType.includes("multipart/form-data")
+  ) {
+    return true;
+  }
+  const accept = request.headers.get("accept") ?? "";
+  return accept.includes("text/html") && !accept.includes("application/json");
+}
+
+export async function handleAuthLogout(params: {
+  request: Request;
+  url: URL;
+  cookies: CookieStore;
+  env: AuthEnv;
+  client?: AuthClient;
+}): Promise<Response> {
+  const token = params.cookies.get(AUTH_SESSION_COOKIE)?.value;
+  if (token) {
+    try {
+      const client =
+        params.client ?? createAuthClient(readAuthClientConfig(params.env));
+      await client.logout(token);
+    } catch {}
+  }
+
+  clearAuthCookie(params.cookies, AUTH_SESSION_COOKIE, params.url);
+  clearAuthCookie(params.cookies, AUTH_LAST_PROVIDER_COOKIE, params.url);
+
+  if (wantsFormRedirect(params.request)) {
+    return redirectResponse("/");
+  }
+  return jsonResponse({ ok: true }, 200);
+}
+
+type DevSessionInput = DevSessionKey | "unauthenticated";
+
+function parseDevSessionInput(body: unknown): DevSessionInput | null {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return null;
+  }
+  const record = body as Record<string, unknown>;
+  const raw = record.outcome ?? record.status;
+  if (raw === "unauthenticated") {
+    return "unauthenticated";
+  }
+  const parsed = parseDevOutcome(raw);
+  return parsed && parsed !== "cancelled" ? parsed : null;
+}
+
+export async function handleDevSession(params: {
+  request: Request;
+  url: URL;
+  cookies: CookieStore;
+  env: AuthEnv;
+}): Promise<Response> {
+  if (!params.env.DEV) {
+    return jsonResponse({ error: "not_found" }, 404);
+  }
+
+  let body: unknown;
+  try {
+    body = await params.request.json();
+  } catch {
+    return jsonResponse({ error: "invalid_json" }, 400);
+  }
+
+  const state = parseDevSessionInput(body);
+  if (!state) {
+    return jsonResponse({ error: "invalid_session_state" }, 400);
+  }
+
+  if (state === "unauthenticated") {
+    clearAuthCookie(params.cookies, AUTH_SESSION_COOKIE, params.url);
+    return jsonResponse({ session: UNAUTHENTICATED }, 200);
+  }
+
+  const token = `dev:${state}`;
+  params.cookies.set(
+    AUTH_SESSION_COOKIE,
+    token,
+    cookieOptions(params.url, SESSION_MAX_AGE_SECONDS),
+  );
+  const session = await createAuthClient({ adapter: "dev" }).fetchSession(
+    token,
+  );
+  return jsonResponse({ session }, 200);
+}
