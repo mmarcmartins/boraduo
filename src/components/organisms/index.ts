@@ -29,3 +29,6 @@ export { HomeForm } from "./HomeForm";
 export { Chat } from "./Chat";
 
 export { RoomReactive } from "./RoomReactive";
+
+export { LoggedOutHome } from "./LoggedOutHome";
+export type { LoggedOutHomeProps } from "./LoggedOutHome";
