@@ -1,0 +1,426 @@
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+
+<Meta title="Foundations/Tokens" />
+
+export const RADII = [
+  { name: "sm", cssVar: "--radius-sm", utility: "rounded-sm", value: "6px" },
+  { name: "md", cssVar: "--radius-md", utility: "rounded-md", value: "8px" },
+  { name: "lg", cssVar: "--radius-lg", utility: "rounded-lg", value: "12px" },
+  { name: "xl", cssVar: "--radius-xl", utility: "rounded-xl", value: "16px" },
+  { name: "pill", cssVar: "--radius-pill", utility: "rounded-pill", value: "9999px" },
+];
+
+export const SHADOWS = [
+  {
+    name: "offset-pink",
+    cssVar: "--shadow-offset-pink",
+    utility: "shadow-offset-pink",
+    value: "4px 4px 0 0 #FF2261",
+    borderColor: "var(--color-black)",
+  },
+  {
+    name: "offset-pink-dark",
+    cssVar: "--shadow-offset-pink-dark",
+    utility: "shadow-offset-pink-dark",
+    value: "4px 4px 0 0 #AC2147",
+    borderColor: "var(--color-black)",
+  },
+  {
+    name: "offset-blue",
+    cssVar: "--shadow-offset-blue",
+    utility: "shadow-offset-blue",
+    value: "4px 4px 0 0 #4CA9FF",
+    borderColor: "var(--color-black)",
+  },
+  {
+    name: "calm",
+    cssVar: "--shadow-calm",
+    utility: "shadow-calm",
+    value: "0 12px 32px rgba(0, 0, 0, 0.45)",
+    borderColor: "var(--color-blob)",
+  },
+];
+
+export const Z_INDEX = [
+  { cssVar: "--z-base", value: "1", role: "Default stacking context." },
+  { cssVar: "--z-dropdown", value: "100", role: "Autocomplete and select popovers." },
+  { cssVar: "--z-sticky", value: "200", role: "Sticky headers and room HUD bars." },
+  { cssVar: "--z-tooltip", value: "400", role: "Anchored tooltips." },
+  { cssVar: "--z-modal-backdrop", value: "900", role: "Dimmed modal overlay." },
+  { cssVar: "--z-modal", value: "1000", role: "Modal dialogs and mobile bottom sheets." },
+  { cssVar: "--z-toast", value: "1100", role: "Top-layer toast notifications." },
+];
+
+export const BREAKPOINTS = [
+  { name: "mobile", cssVar: "--breakpoint-mobile", value: "390px", widthPct: "20%" },
+  { name: "tablet", cssVar: "--breakpoint-tablet", value: "768px", widthPct: "40%" },
+  { name: "desktop", cssVar: "--breakpoint-desktop", value: "1280px", widthPct: "67%" },
+  { name: "wide", cssVar: "--breakpoint-wide", value: "1920px", widthPct: "100%" },
+];
+
+export const ATOMIC_LAYERS = [
+  {
+    layer: "atoms",
+    allowed: "atoms, src/utils/**, src/i18n/**, src/types.ts",
+    forbidden: "molecules, organisms, templates, layouts, pages, hooks, hocs",
+  },
+  {
+    layer: "molecules",
+    allowed: "atoms, molecules, src/utils/**, src/i18n/**, src/hooks/**, src/types.ts",
+    forbidden: "organisms, templates, layouts, pages, hocs",
+  },
+  {
+    layer: "organisms",
+    allowed: "atoms, molecules, organisms, src/utils/**, src/i18n/**, src/hooks/**, src/hocs/**, src/types.ts",
+    forbidden: "templates, layouts, pages",
+  },
+  {
+    layer: "templates and layouts",
+    allowed: "atoms, molecules, organisms, templates, layouts, src/styles/**, shared modules, src/components/index.ts",
+    forbidden: "pages",
+  },
+  {
+    layer: "pages",
+    allowed: "Any lower layer and shared modules",
+    forbidden: "None",
+  },
+  {
+    layer: "src/**/*.stories.*",
+    allowed: "Any component layer or shared module",
+    forbidden: "None",
+  },
+];
+
+# Tokens and architecture
+
+Design tokens live in `src/styles/global.css`. Component boundaries are enforced by `eslint.config.mjs` with `eslint-plugin-boundaries`.
+
+<Unstyled>
+  <div
+    style={{
+      backgroundColor: "var(--color-bg)",
+      color: "var(--color-white)",
+      padding: "24px",
+      borderRadius: "var(--radius-lg)",
+      border: "1px solid var(--color-blob)",
+      fontFamily: "var(--font-ui)",
+      display: "flex",
+      flexDirection: "column",
+      gap: "28px",
+      marginTop: "16px",
+    }}
+  >
+    <section style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <h2 style={{ margin: 0, fontSize: "1.125rem", fontWeight: 700, color: "var(--color-white)" }}>
+        Touch target and transitions
+      </h2>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+          gap: "12px",
+        }}
+      >
+        <div
+          style={{
+            backgroundColor: "var(--color-surface)",
+            border: "1px solid var(--color-blob)",
+            borderRadius: "var(--radius-md)",
+            padding: "16px",
+            display: "flex",
+            alignItems: "center",
+            gap: "14px",
+          }}
+        >
+          <div
+            style={{
+              width: "var(--touch-target-min)",
+              height: "var(--touch-target-min)",
+              borderRadius: "var(--radius-md)",
+              border: "1.5px dashed var(--color-blue)",
+              backgroundColor: "var(--color-bg)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "0.75rem",
+              fontWeight: 600,
+              color: "var(--color-blue)",
+              flexShrink: 0,
+            }}
+          >
+            44px
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+            <code style={{ fontSize: "0.75rem", color: "var(--color-beige)" }}>--touch-target-min</code>
+            <span style={{ fontSize: "0.8125rem", color: "var(--color-muted)" }}>
+              Minimum interactive target height and width on touch devices.
+            </span>
+          </div>
+        </div>
+
+        <div
+          style={{
+            backgroundColor: "var(--color-surface)",
+            border: "1px solid var(--color-blob)",
+            borderRadius: "var(--radius-md)",
+            padding: "16px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+          }}
+        >
+          <code style={{ fontSize: "0.75rem", color: "var(--color-beige)" }}>--transition-fast: 140ms ease</code>
+          <span style={{ fontSize: "0.8125rem", color: "var(--color-muted)" }}>
+            Hover, focus, border, and press state feedback on buttons and inputs.
+          </span>
+        </div>
+
+        <div
+          style={{
+            backgroundColor: "var(--color-surface)",
+            border: "1px solid var(--color-blob)",
+            borderRadius: "var(--radius-md)",
+            padding: "16px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "6px",
+          }}
+        >
+          <code style={{ fontSize: "0.75rem", color: "var(--color-beige)" }}>--transition-base: 200ms ease</code>
+          <span style={{ fontSize: "0.8125rem", color: "var(--color-muted)" }}>
+            Surface transitions and motion defaults. Reduced-motion queries collapse animations to 0.01ms.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <h2 style={{ margin: 0, fontSize: "1.125rem", fontWeight: 700, color: "var(--color-white)" }}>
+        Border radii
+      </h2>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(170px, 1fr))",
+          gap: "12px",
+        }}
+      >
+        {RADII.map((radius) => (
+          <div
+            key={radius.name}
+            style={{
+              backgroundColor: "var(--color-surface)",
+              border: "1px solid var(--color-blob)",
+              borderRadius: "var(--radius-md)",
+              padding: "16px",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-start",
+              gap: "10px",
+            }}
+          >
+            <div
+              style={{
+                width: radius.name === "pill" ? "96px" : "64px",
+                height: "44px",
+                backgroundColor: "var(--color-button-bg)",
+                border: "1.5px solid var(--color-beige)",
+                borderRadius: `var(${radius.cssVar})`,
+              }}
+              aria-hidden="true"
+            />
+            <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+              <strong style={{ fontSize: "0.875rem", color: "var(--color-white)" }}>
+                {radius.name} ({radius.value})
+              </strong>
+              <code style={{ fontSize: "0.75rem", color: "var(--color-muted-light)" }}>
+                {radius.cssVar}
+              </code>
+              <code style={{ fontSize: "0.75rem", color: "var(--color-blue)" }}>
+                {radius.utility}
+              </code>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <h2 style={{ margin: 0, fontSize: "1.125rem", fontWeight: 700, color: "var(--color-white)" }}>
+        Shadows
+      </h2>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+          gap: "16px",
+        }}
+      >
+        {SHADOWS.map((shadow) => (
+          <div
+            key={shadow.name}
+            style={{
+              backgroundColor: "var(--color-surface)",
+              border: `1px solid ${shadow.borderColor}`,
+              borderRadius: "var(--radius-md)",
+              boxShadow: `var(${shadow.cssVar})`,
+              padding: "16px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "6px",
+            }}
+          >
+            <strong style={{ fontSize: "0.9375rem", color: "var(--color-white)" }}>{shadow.name}</strong>
+            <code style={{ fontSize: "0.75rem", color: "var(--color-beige)" }}>{shadow.cssVar}</code>
+            <code style={{ fontSize: "0.75rem", color: "var(--color-blue)" }}>{shadow.utility}</code>
+            <span style={{ fontSize: "0.75rem", color: "var(--color-muted)" }}>{shadow.value}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <h2 style={{ margin: 0, fontSize: "1.125rem", fontWeight: 700, color: "var(--color-white)" }}>
+        Z-index scale
+      </h2>
+
+      <div
+        style={{
+          backgroundColor: "var(--color-surface)",
+          border: "1px solid var(--color-blob)",
+          borderRadius: "var(--radius-md)",
+          overflow: "hidden",
+        }}
+      >
+        {Z_INDEX.map((item, index) => (
+          <div
+            key={item.cssVar}
+            style={{
+              display: "grid",
+              gridTemplateColumns: "180px 70px 1fr",
+              gap: "12px",
+              alignItems: "center",
+              padding: "10px 16px",
+              borderBottom: index === Z_INDEX.length - 1 ? "none" : "1px solid var(--color-blob)",
+            }}
+          >
+            <code style={{ fontSize: "0.75rem", color: "var(--color-beige)" }}>{item.cssVar}</code>
+            <code style={{ fontSize: "0.75rem", color: "var(--color-white)", fontWeight: 600 }}>
+              {item.value}
+            </code>
+            <span style={{ fontSize: "0.8125rem", color: "var(--color-muted)" }}>{item.role}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <h2 style={{ margin: 0, fontSize: "1.125rem", fontWeight: 700, color: "var(--color-white)" }}>
+        Breakpoints
+      </h2>
+
+      <div
+        style={{
+          backgroundColor: "var(--color-surface)",
+          border: "1px solid var(--color-blob)",
+          borderRadius: "var(--radius-md)",
+          padding: "16px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "12px",
+        }}
+      >
+        {BREAKPOINTS.map((bp) => (
+          <div key={bp.name} style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8125rem" }}>
+              <code style={{ color: "var(--color-beige)" }}>{bp.cssVar}</code>
+              <strong style={{ color: "var(--color-white)" }}>
+                {bp.name} ({bp.value})
+              </strong>
+            </div>
+            <div
+              style={{
+                width: "100%",
+                height: "8px",
+                backgroundColor: "var(--color-bg)",
+                borderRadius: "var(--radius-pill)",
+                overflow: "hidden",
+              }}
+            >
+              <div
+                style={{
+                  width: bp.widthPct,
+                  height: "100%",
+                  backgroundColor: "var(--color-pink)",
+                  borderRadius: "var(--radius-pill)",
+                }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <h2 style={{ margin: 0, fontSize: "1.125rem", fontWeight: 700, color: "var(--color-white)" }}>
+        Atomic Design boundaries
+      </h2>
+
+      <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--color-muted)", lineHeight: 1.5 }}>
+        Components under <code>src/components/</code> sit in four layers: <code>atoms/</code>, <code>molecules/</code>, <code>organisms/</code>, and <code>templates/</code>. Styling uses Tailwind CSS v4 via <code>@tailwindcss/vite</code> and class composition via <code>cn()</code> from <code>src/utils/cn.ts</code>. The codebase allows zero <code>.scss</code> files under <code>src/</code> and zero <code>&lt;style&gt;</code> tags in <code>.astro</code> files.
+      </p>
+
+      <div
+        style={{
+          backgroundColor: "var(--color-surface)",
+          border: "1px solid var(--color-blob)",
+          borderRadius: "var(--radius-md)",
+          overflow: "hidden",
+        }}
+      >
+        {ATOMIC_LAYERS.map((row, index) => (
+          <div
+            key={row.layer}
+            style={{
+              display: "grid",
+              gridTemplateColumns: "180px 1fr 1fr",
+              gap: "12px",
+              padding: "12px 16px",
+              borderBottom: index === ATOMIC_LAYERS.length - 1 ? "none" : "1px solid var(--color-blob)",
+            }}
+          >
+            <strong style={{ fontSize: "0.8125rem", color: "var(--color-white)" }}>{row.layer}</strong>
+            <span style={{ fontSize: "0.75rem", color: "var(--color-muted-light)" }}>
+              Allows: {row.allowed}
+            </span>
+            <span style={{ fontSize: "0.75rem", color: "var(--color-pink)" }}>
+              Blocks: {row.forbidden}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "10px",
+          fontSize: "0.75rem",
+        }}
+      >
+        <code style={{ backgroundColor: "var(--color-surface)", border: "1px solid var(--color-blob)", padding: "6px 10px", borderRadius: "var(--radius-sm)", color: "var(--color-beige)" }}>
+          pnpm lint
+        </code>
+        <code style={{ backgroundColor: "var(--color-surface)", border: "1px solid var(--color-blob)", padding: "6px 10px", borderRadius: "var(--radius-sm)", color: "var(--color-beige)" }}>
+          pnpm check:architecture
+        </code>
+        <code style={{ backgroundColor: "var(--color-surface)", border: "1px solid var(--color-blob)", padding: "6px 10px", borderRadius: "var(--radius-sm)", color: "var(--color-beige)" }}>
+          pnpm build
+        </code>
+      </div>
+    </section>
+  </div>
+</Unstyled>

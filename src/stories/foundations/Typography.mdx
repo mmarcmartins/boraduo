@@ -1,0 +1,209 @@
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+
+<Meta title="Foundations/Typography" />
+
+export const FONT_FAMILIES = [
+  {
+    name: "Display",
+    cssVar: "--font-display",
+    utility: "font-display",
+    family: '"Press Start 2P", monospace',
+    weights: [400],
+    sample: "BORADUO",
+    usage: "Brand marks, hero headings, and arcade-style callouts.",
+  },
+  {
+    name: "Sans",
+    cssVar: "--font-sans",
+    utility: "font-sans",
+    family: '"Poppins", sans-serif',
+    weights: [300, 400, 600],
+    sample: "Encontre seu duo para jogar agora mesmo.",
+    usage: "Default body copy, alert descriptions, and editorial content.",
+  },
+  {
+    name: "UI",
+    cssVar: "--font-ui",
+    utility: "font-ui",
+    family: '"Inter", sans-serif',
+    weights: [400, 500, 600, 700],
+    sample: "Trocar duo (7/10) e controles de sala",
+    usage: "Buttons, form labels, inputs, chips, badges, and room controls.",
+  },
+];
+
+export const TYPE_SCALE = [
+  { token: "--text-xs", utility: "text-xs", rem: "0.75rem", px: "12px", sample: "Helper text, badges, and compact status copy." },
+  { token: "--text-sm", utility: "text-sm", rem: "0.875rem", px: "14px", sample: "Form labels, inputs, chips, and alert body copy." },
+  { token: "--text-md", utility: "text-md", rem: "1rem", px: "16px", sample: "Default body copy and alert titles." },
+  { token: "--text-lg", utility: "text-lg", rem: "1.125rem", px: "18px", sample: "Card headings and section subtitles." },
+  { token: "--text-xl", utility: "text-xl", rem: "1.5rem", px: "24px", sample: "Modal headers and page section titles." },
+  { token: "--text-2xl", utility: "text-2xl", rem: "2rem", px: "32px", sample: "Hero and display headlines." },
+];
+
+# Typography
+
+Boraduo uses three font families and a six-step type scale defined in `src/styles/global.css`. Google Fonts loads the exact weights in `.storybook/preview-head.html`.
+
+<Unstyled>
+  <div
+    style={{
+      backgroundColor: "var(--color-bg)",
+      color: "var(--color-white)",
+      padding: "24px",
+      borderRadius: "var(--radius-lg)",
+      border: "1px solid var(--color-blob)",
+      fontFamily: "var(--font-ui)",
+      display: "flex",
+      flexDirection: "column",
+      gap: "28px",
+      marginTop: "16px",
+    }}
+  >
+    <section style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+      <h2 style={{ margin: 0, fontSize: "1.125rem", fontWeight: 700, color: "var(--color-white)" }}>
+        Font families and weights
+      </h2>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+        {FONT_FAMILIES.map((font) => (
+          <div
+            key={font.cssVar}
+            style={{
+              backgroundColor: "var(--color-surface)",
+              border: "1px solid var(--color-blob)",
+              borderRadius: "var(--radius-md)",
+              padding: "18px",
+              display: "flex",
+              flexDirection: "column",
+              gap: "12px",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "8px",
+              }}
+            >
+              <strong style={{ fontSize: "1rem", color: "var(--color-white)" }}>{font.name}</strong>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                <code
+                  style={{
+                    fontSize: "0.75rem",
+                    color: "var(--color-beige)",
+                    backgroundColor: "var(--color-bg)",
+                    padding: "2px 8px",
+                    borderRadius: "var(--radius-sm)",
+                  }}
+                >
+                  {font.cssVar}
+                </code>
+                <code
+                  style={{
+                    fontSize: "0.75rem",
+                    color: "var(--color-blue)",
+                    backgroundColor: "var(--color-bg)",
+                    padding: "2px 8px",
+                    borderRadius: "var(--radius-sm)",
+                  }}
+                >
+                  {font.utility}
+                </code>
+              </div>
+            </div>
+
+            <p style={{ margin: 0, fontSize: "0.8125rem", color: "var(--color-muted)" }}>
+              {font.family}. {font.usage}
+            </p>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              {font.weights.map((weight) => (
+                <div
+                  key={weight}
+                  style={{
+                    display: "flex",
+                    alignItems: "baseline",
+                    gap: "16px",
+                    padding: "10px 12px",
+                    backgroundColor: "var(--color-bg)",
+                    borderRadius: "var(--radius-sm)",
+                    border: "1px solid var(--color-blob)",
+                  }}
+                >
+                  <code
+                    style={{
+                      minWidth: "48px",
+                      fontSize: "0.75rem",
+                      color: "var(--color-muted-light)",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {weight}
+                  </code>
+                  <span
+                    style={{
+                      fontFamily: `var(${font.cssVar})`,
+                      fontWeight: weight,
+                      fontSize: font.cssVar === "--font-display" ? "1.125rem" : "1.0625rem",
+                      color: "var(--color-white)",
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    {font.sample}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+      <h2 style={{ margin: 0, fontSize: "1.125rem", fontWeight: 700, color: "var(--color-white)" }}>
+        Type scale
+      </h2>
+
+      <div
+        style={{
+          backgroundColor: "var(--color-surface)",
+          border: "1px solid var(--color-blob)",
+          borderRadius: "var(--radius-md)",
+          overflow: "hidden",
+        }}
+      >
+        {TYPE_SCALE.map((step, index) => (
+          <div
+            key={step.token}
+            style={{
+              display: "grid",
+              gridTemplateColumns: "150px 120px 1fr",
+              alignItems: "baseline",
+              gap: "16px",
+              padding: "14px 18px",
+              borderBottom: index === TYPE_SCALE.length - 1 ? "none" : "1px solid var(--color-blob)",
+            }}
+          >
+            <code style={{ fontSize: "0.75rem", color: "var(--color-beige)" }}>{step.token}</code>
+            <code style={{ fontSize: "0.75rem", color: "var(--color-muted-light)" }}>
+              {step.rem} ({step.px})
+            </code>
+            <span
+              style={{
+                fontFamily: "var(--font-sans)",
+                fontSize: `var(${step.token})`,
+                color: "var(--color-white)",
+                lineHeight: "normal",
+              }}
+            >
+              {step.sample}
+            </span>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</Unstyled>
