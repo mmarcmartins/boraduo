@@ -128,6 +128,59 @@ export const en: TranslationDictionary = {
       action: "Sign in again",
     },
   },
+  landing: {
+    banner: "Find your duo the simple way!",
+    promoDesktop: "1 free token on your first visit",
+    promoMobile: "1 free token to get started",
+    headline:
+      "Pick your games, talk live, and find someone who matches your pace.",
+    illustrationAlt: "Pair of Boraduo characters playing together",
+    benefitsLabel: "Boraduo benefits",
+    benefits: {
+      sameGames: {
+        title: "Same games",
+        description: "Talk live only with people who play what you enjoy.",
+      },
+      quickSwap: {
+        title: "Quick swap",
+        description: "Vibe didn't click? Move on to the next one in one click.",
+      },
+      instantMatch: {
+        title: "Instant match",
+        description: "Both liked it? Discord and Steam unlock for you two.",
+      },
+    },
+    oauthPrompt: "Sign in with Google or Discord to get started.",
+    oauthGroupLabel: "Sign-in options",
+    footerPrivacy: "Nothing is recorded.",
+    footerTerms: "Terms of use",
+  },
+  authError: {
+    badge: "Access error",
+    iconLabel: "Error",
+    title: "We couldn't sign you in",
+    description:
+      "Signing in with Google/Discord was cancelled or failed. Try again or use another account.",
+    tipLabel: "Tip",
+    tip: "Make sure the sign-in window wasn't closed before finishing.",
+    retry: "Try again",
+    backHome: "Back to home",
+  },
+  suspended: {
+    badge: "Account suspended",
+    title: "Your account is suspended",
+    description:
+      "We found violations of the community guidelines. You can't access rooms during the suspension.",
+    deadlineTemporary: "Duration: {duration} • Until {date}",
+    deadlinePermanent: "Permanent suspension",
+    durationOne: "1 day",
+    durationOther: "{days} days",
+    appealLabel: "Appeal channel",
+    copy: "Copy",
+    copied: "Copied!",
+    copyAria: "Copy support email",
+    signOut: "Sign out",
+  },
   showcase: {
     pageTitle: "Design System — Palette, Icons, Buttons & Headers",
     paletteBadge: "100% Original Palette",
