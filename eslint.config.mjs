@@ -140,6 +140,10 @@ export default [
           category: "components-barrel",
           pattern: "src/components/index.ts",
         },
+        {
+          category: "middleware",
+          pattern: "src/middleware.ts",
+        },
       ],
     },
     rules: {
@@ -288,6 +292,13 @@ export default [
             {
               from: { file: { categories: "storybook-config" } },
               allow: [{ to: { element: { types: ["styles", "i18n"] } } }],
+            },
+            {
+              from: { file: { categories: "middleware" } },
+              allow: [
+                { to: { element: { types: ["utils"] } } },
+                { to: { file: { categories: "types" } } },
+              ],
             },
           ],
         },

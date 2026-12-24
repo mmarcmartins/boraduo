@@ -126,6 +126,59 @@ export const ptBR = {
       action: "Entrar novamente",
     },
   },
+  landing: {
+    banner: "Encontre seu duo de maneira mais simples !",
+    promoDesktop: "1 token grátis no primeiro acesso",
+    promoMobile: "1 token grátis pra começar",
+    headline:
+      "Escolha seus jogos, fale ao vivo e encontre quem combina com o seu ritmo.",
+    illustrationAlt: "Dupla de personagens do Boraduo jogando juntos",
+    benefitsLabel: "Benefícios do Boraduo",
+    benefits: {
+      sameGames: {
+        title: "Mesmos jogos",
+        description: "Converse ao vivo só com quem joga o que você curte.",
+      },
+      quickSwap: {
+        title: "Troca rápida",
+        description: "Não bateu a vibe? Passe para o próximo em um clique.",
+      },
+      instantMatch: {
+        title: "Match na hora",
+        description: "Os dois curtiram? Discord e Steam liberam pra vocês.",
+      },
+    },
+    oauthPrompt: "Entre com Google ou Discord para começar.",
+    oauthGroupLabel: "Opções de login",
+    footerPrivacy: "Nada é gravado.",
+    footerTerms: "Termos de uso",
+  },
+  authError: {
+    badge: "Erro de acesso",
+    iconLabel: "Erro",
+    title: "Não conseguimos entrar na sua conta",
+    description:
+      "O login com Google/Discord foi cancelado ou falhou. Tente de novo ou use outra conta.",
+    tipLabel: "Dica",
+    tip: "Confira se a janela de login não foi fechada antes de concluir.",
+    retry: "Tentar novamente",
+    backHome: "Voltar ao início",
+  },
+  suspended: {
+    badge: "Conta suspensa",
+    title: "Sua conta está suspensa",
+    description:
+      "Identificamos violações às diretrizes da comunidade. Você não pode acessar salas durante a suspensão.",
+    deadlineTemporary: "Prazo: {duration} • Até {date}",
+    deadlinePermanent: "Suspensão permanente",
+    durationOne: "1 dia",
+    durationOther: "{days} dias",
+    appealLabel: "Canal de recurso",
+    copy: "Copiar",
+    copied: "Copiado!",
+    copyAria: "Copiar e-mail de suporte",
+    signOut: "Sair da conta",
+  },
   showcase: {
     pageTitle: "Design System — Paleta, Ícones, Botões e Cabeçalhos",
     paletteBadge: "100% Paleta Original",
