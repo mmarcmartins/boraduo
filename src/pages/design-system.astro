@@ -1,0 +1,10 @@
+---
+import Main from "../layouts/Main.astro";
+import { IslandSyncBanner } from "../components/design-system/IslandSyncBanner";
+import { DesignSystemShowcase } from "../components/design-system/DesignSystemShowcase";
+---
+
+<Main title="Boraduo — Design System" header={false}>
+  <IslandSyncBanner client:load />
+  <DesignSystemShowcase client:load />
+</Main>

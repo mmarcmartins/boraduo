@@ -1,0 +1,77 @@
+@use "../../styles/tokens" as *;
+
+.bd-stacked-window {
+  position: relative;
+  width: 100%;
+  padding-top: 22px;
+  padding-left: 18px;
+
+  &__layer {
+    position: absolute;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-black);
+    pointer-events: none;
+
+    &--blob {
+      top: 0;
+      left: 0;
+      right: 18px;
+      bottom: 18px;
+      background-color: var(--color-blob);
+      z-index: 1;
+    }
+
+    &--beige {
+      top: 10px;
+      left: 8px;
+      right: 10px;
+      bottom: 8px;
+      background-color: var(--color-beige);
+      z-index: 2;
+    }
+  }
+
+  &__surface {
+    position: relative;
+    z-index: 3;
+    overflow: hidden;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-black);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+  }
+
+  &__metaballs {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.45;
+  }
+
+  &__content {
+    position: relative;
+    z-index: 1;
+  }
+
+  @include respond-max($bp-tablet) {
+    padding-top: 14px;
+    padding-left: 10px;
+
+    &__layer--blob {
+      right: 10px;
+      bottom: 10px;
+    }
+
+    &__layer--beige {
+      top: 7px;
+      left: 5px;
+      right: 5px;
+      bottom: 5px;
+    }
+
+    &__surface {
+      padding: var(--space-4);
+    }
+  }
+}
