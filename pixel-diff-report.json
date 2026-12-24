@@ -1,0 +1,121 @@
+[
+  {
+    "file": "404__desktop.png",
+    "status": "EXACT",
+    "size": "1280x807",
+    "diffPixels": 0,
+    "pct": 0
+  },
+  {
+    "file": "404__mobile.png",
+    "status": "EXACT",
+    "size": "456x851",
+    "diffPixels": 0,
+    "pct": 0
+  },
+  {
+    "file": "design-system__desktop.png",
+    "status": "NEAR_EXACT",
+    "size": "1280x4049",
+    "diffPixels": 388,
+    "pct": 0.0075
+  },
+  {
+    "file": "design-system__mobile.png",
+    "status": "NEAR_EXACT",
+    "size": "402x7493",
+    "diffPixels": 388,
+    "pct": 0.0129
+  },
+  {
+    "file": "design-system_en__desktop.png",
+    "status": "EXACT",
+    "size": "1280x800",
+    "diffPixels": 0,
+    "pct": 0
+  },
+  {
+    "file": "design-system_modal__desktop.png",
+    "status": "EXACT",
+    "size": "1280x800",
+    "diffPixels": 0,
+    "pct": 0
+  },
+  {
+    "file": "design-system_modal__mobile.png",
+    "status": "EXACT",
+    "size": "390x844",
+    "diffPixels": 0,
+    "pct": 0
+  },
+  {
+    "file": "finished__desktop.png",
+    "status": "EXACT",
+    "size": "1280x807",
+    "diffPixels": 0,
+    "pct": 0
+  },
+  {
+    "file": "finished__mobile.png",
+    "status": "EXACT",
+    "size": "456x851",
+    "diffPixels": 0,
+    "pct": 0
+  },
+  {
+    "file": "home__desktop.png",
+    "status": "EXACT",
+    "size": "1280x800",
+    "diffPixels": 0,
+    "pct": 0
+  },
+  {
+    "file": "home__mobile.png",
+    "status": "EXACT",
+    "size": "598x844",
+    "diffPixels": 0,
+    "pct": 0
+  },
+  {
+    "file": "home__wide.png",
+    "status": "EXACT",
+    "size": "1920x1080",
+    "diffPixels": 0,
+    "pct": 0
+  },
+  {
+    "file": "home_autocomplete__desktop.png",
+    "status": "EXACT",
+    "size": "1280x800",
+    "diffPixels": 0,
+    "pct": 0
+  },
+  {
+    "file": "home_join_room__desktop.png",
+    "status": "EXACT",
+    "size": "1280x800",
+    "diffPixels": 0,
+    "pct": 0
+  },
+  {
+    "file": "room_demo-room__desktop.png",
+    "status": "EXACT",
+    "size": "1280x800",
+    "diffPixels": 0,
+    "pct": 0
+  },
+  {
+    "file": "room_demo-room__mobile.png",
+    "status": "EXACT",
+    "size": "392x844",
+    "diffPixels": 0,
+    "pct": 0
+  },
+  {
+    "file": "room_demo-room__wide.png",
+    "status": "EXACT",
+    "size": "1920x1080",
+    "diffPixels": 0,
+    "pct": 0
+  }
+]
