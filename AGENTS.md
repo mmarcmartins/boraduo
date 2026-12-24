@@ -126,3 +126,34 @@ bd prime                # Refresh Beads context
 
 **Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/core-concepts/sync-concepts.md for details and anti-patterns.
 <!-- END BEADS CODEX SETUP -->
+
+## Architecture & Styling Rules
+
+### Tailwind CSS v4 Styling System
+
+- Styling uses Tailwind CSS v4 configured via `@tailwindcss/vite` with design tokens declared in `src/styles/global.css` (`@theme static`).
+- **Locked palette tokens:** `bg` (`#221D1D`), `blob` (`#393A3E`), `surface` (`#23262D`), `surface-alt` (`#282828`), `input-bg` (`#252728`), `button-bg` (`#383A3D`), `pink` (`#FF2261`), `pink-dark` (`#AC2147`), `beige` (`#EDCFAA`), `beige-light` (`#FFF2D7`), `gold` (`#FECF8F`), `blue` (`#4CA9FF`), `lime` (`#D0F119`), `white` (`#FFFFFF`), `muted` (`#C4C4C4`), `muted-light` (`#D9D9D9`), `black` (`#000000`).
+- **Typography & effects:** `font-display` (`Press Start 2P`), `font-sans` (`Poppins`), `font-ui` (`Inter`); `shadow-offset-pink`, `shadow-offset-pink-dark`, `shadow-offset-blue`, `shadow-calm`; radii `sm`–`pill`; breakpoints `mobile` (`390px`), `tablet` (`768px`), `desktop` (`1280px`), `wide` (`1920px`).
+- Compose conditional classes with `cn()` from `src/utils/cn.ts` (`clsx` + `tailwind-merge`).
+- **Zero `.scss` files** under `src/` and **zero `<style>` tags** in `.astro` files.
+
+### Atomic Design Hierarchy & Import Boundaries
+
+All components under `src/components/` are organized into four layers (`atoms/`, `molecules/`, `organisms/`, `templates/`), each with an `index.ts` barrel plus `src/components/index.ts`. No loose files/folders or `src/components/design-system/` are allowed under `src/components/`.
+
+Imports flow strictly downward (`atoms` -> `molecules` -> `organisms` -> `templates`/`layouts` -> `pages`), enforced by ESLint (`eslint.config.mjs` via `eslint-plugin-boundaries`):
+
+- `atoms`: may import only `atoms`, `src/utils/**`, `src/i18n/**`, `src/types.ts` (and external packages). Forbidden: `molecules`, `organisms`, `templates`, `layouts`, `pages`, `hooks`, `hocs`.
+- `molecules`: may import `atoms`, `molecules`, `src/utils/**`, `src/i18n/**`, `src/hooks/**`, `src/types.ts`. Forbidden: `organisms`, `templates`, `layouts`, `pages`, `hocs`.
+- `organisms`: may import `atoms`, `molecules`, `organisms`, `src/utils/**`, `src/i18n/**`, `src/hooks/**`, `src/hocs/**`, `src/types.ts`. Forbidden: `templates`, `layouts`, `pages`.
+- `templates` & `layouts`: may import `atoms`, `molecules`, `organisms`, `templates`, `layouts`, `src/styles/**`, shared modules, and `src/components/index.ts`. Forbidden: `pages`.
+- `pages`: may import any lower layer.
+- `src/**/*.stories.*`: may import any layer without boundary errors.
+
+### Enforcement Commands
+
+```bash
+pnpm lint                # Run ESLint + Atomic Design boundary checks across TS/TSX/Astro
+pnpm check:architecture  # Run ESLint architecture boundary enforcement
+pnpm build               # Full pipeline: check:architecture + astro check + astro build
+```
