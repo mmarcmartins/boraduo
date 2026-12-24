@@ -90,7 +90,12 @@ export const HomeForm = () => {
       <div className="flex flex-col gap-[30px] py-[32px] px-[28px] border-2 border-pink bg-bg rounded-md">
         <div className="flex flex-col text-white gap-[10px]">
           <label htmlFor="name">Nome:</label>
-          <input type="text" className={inputClass} {...register("name")} />
+          <input
+            id="name"
+            type="text"
+            className={inputClass}
+            {...register("name")}
+          />
           {errors.name && (
             <span className="text-xs">{errors.name.message}</span>
           )}
@@ -103,6 +108,7 @@ export const HomeForm = () => {
         >
           <label htmlFor="game">Quero um duo para:</label>
           <SelectAutoComplete
+            id="game"
             {...register("game")}
             items={availableGames}
             disabled={isSelectGameDisabled}
@@ -126,6 +132,7 @@ export const HomeForm = () => {
         >
           <label htmlFor="roomCode">Código da sala</label>
           <input
+            id="roomCode"
             type="text"
             className={inputClass}
             disabled={isJoinDisabled}
@@ -137,7 +144,11 @@ export const HomeForm = () => {
         </div>
 
         <div className="flex items-center gap-[10px] [&_span]:opacity-80">
-          <CustomSwitch onChange={handleSwitchChange} {...registerJoinRoom} />
+          <CustomSwitch
+            aria-label="Criar sala ou entrar na sala"
+            onChange={handleSwitchChange}
+            {...registerJoinRoom}
+          />
           <span className="text-white text-[0.8rem]">
             Criar sala / entrar na sala
           </span>

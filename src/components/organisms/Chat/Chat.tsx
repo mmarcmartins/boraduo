@@ -75,6 +75,7 @@ export const Chat = () => {
         />
         <button
           type="submit"
+          aria-label="Enviar mensagem"
           className="relative flex right-0 top-0 items-center justify-center h-[40px] w-[40px] border-0 border-l border-t border-beige bg-button-bg text-[13.3333px] cursor-pointer [&>svg]:transition-transform [&>svg]:duration-300 [&>svg]:ease-[cubic-bezier(0.18,0.89,0.32,1.28)] [&>svg]:translate-x-0 hover:[&>svg]:animate-continuous-bounce focus:[&>svg]:animate-continuous-bounce"
         >
           <MdSend color="#FFF" size="1.8em" />

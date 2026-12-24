@@ -118,6 +118,8 @@ export const SelectAutoComplete = memo(
         <div className="relative inline-block w-full">
           <input
             type="text"
+            id={inputProps.id}
+            role="combobox"
             value={userInput}
             ref={inputRef}
             name={inputProps.name}

@@ -92,6 +92,7 @@ export const RoomReactive = () => {
         <div className="flex py-[10px] px-[20px] justify-between items-center bg-button-bg">
           <ButtonControl
             className="camera"
+            aria-label={camera ? "Desativar câmera" : "Ativar câmera"}
             onClick={() => {
               dispatch({ type: "TOGGLE_CAMERA", payload: !camera });
             }}
@@ -104,6 +105,7 @@ export const RoomReactive = () => {
           </ButtonControl>
           <ButtonControl
             className="microphone"
+            aria-label={microphone ? "Silenciar microfone" : "Ativar microfone"}
             onClick={() => {
               dispatch({ type: "TOGGLE_MICROPHONE", payload: !microphone });
             }}
@@ -114,10 +116,14 @@ export const RoomReactive = () => {
               <PiMicrophoneSlashFill {...iconConfig} />
             )}
           </ButtonControl>
-          <ButtonControl className="copy" onClick={copyRoomLink}>
+          <ButtonControl
+            className="copy"
+            aria-label="Copiar link da sala"
+            onClick={copyRoomLink}
+          >
             <PiLinkSimpleHorizontalBold {...iconConfig} />
           </ButtonControl>
-          <ButtonControl className="exit">
+          <ButtonControl className="exit" aria-label="Sair da sala">
             <IoIosExit {...iconConfig} />
           </ButtonControl>
         </div>
