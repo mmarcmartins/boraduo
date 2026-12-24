@@ -1,0 +1,286 @@
+{
+  "runId": "issue9-proof-10",
+  "evidenceDir": "/tmp/boraduo-verify-evidence/issue9-proof-10",
+  "checks": {
+    "initialAudit": {
+      "swatches": 17,
+      "icons": 13,
+      "hasGithub": false,
+      "hasAgeBadge": false,
+      "htmlLang": "pt-BR",
+      "loadedFonts": [
+        "Press Start 2P",
+        "Poppins",
+        "Inter"
+      ]
+    },
+    "i18nSwitchEn": {
+      "htmlLang": "en",
+      "storage": "en",
+      "preservedValue": "Ranked duo Valorant",
+      "bannerTitle": "Independent React Island (Cross-Island i18n Sync)"
+    },
+    "i18nPersistedReload": {
+      "lang": "en",
+      "storage": "en"
+    },
+    "loadingDoubleClickGuard": {
+      "busyImmediately": "true",
+      "disabledImmediately": true,
+      "clickText": "Disparos executados: 1"
+    },
+    "roomHudClipboard": {
+      "ok": true,
+      "text": "BD-9K4M2P"
+    },
+    "minorCameraTooltip": "Câmera disponível apenas para maiores de 18 anos.",
+    "interactiveControlBar": {
+      "muteLabel": "Mutado",
+      "mutePressed": "true",
+      "devExpanded": "true",
+      "camPressed": "true",
+      "matchAfter1": "Curtiu • Aguardando",
+      "swapAfter1": "Trocar duo (6/10)"
+    },
+    "formAudit": {
+      "hasErrorInput": true,
+      "errMsg": "Código inválido ou sala já encerrada.",
+      "avatars": 6
+    },
+    "desktopModalEscape": true,
+    "alertDismiss": {
+      "alertCount": 5,
+      "feedback": "Última ação de aviso: EntendiRestaurar aviso Calma aí!"
+    },
+    "mobileTouchTargets": {
+      "innerWidth": 390,
+      "visibleLangText": [
+        "PT",
+        "EN"
+      ],
+      "splitCtaHeight": 34,
+      "barBtns": [
+        {
+          "text": "Mutado",
+          "width": 107,
+          "height": 44
+        },
+        {
+          "text": "Dispositivos",
+          "width": 44,
+          "height": 44
+        },
+        {
+          "text": "Câmera",
+          "width": 107,
+          "height": 44
+        },
+        {
+          "text": "Curtiu • Aguardando",
+          "width": 166,
+          "height": 52
+        },
+        {
+          "text": "Trocar duo (6/10)",
+          "width": 166,
+          "height": 52
+        },
+        {
+          "text": "Sair",
+          "width": 64,
+          "height": 44
+        }
+      ],
+      "minWidth": 44,
+      "minHeight": 44,
+      "overflowX": false,
+      "headerZeroOverflow": false,
+      "headerZeroOverlap": false
+    },
+    "regressionRoutes": {
+      "homeOk": true,
+      "notFoundOk": true
+    }
+  },
+  "screenshots": {
+    "desktopPalette": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/01-desktop-palette-ptbr.png",
+    "desktopI18nEn": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/03-desktop-i18n-switched-en.png",
+    "desktopIconsButtons": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/04-desktop-icons-and-buttons.png",
+    "desktopHeaders": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/06-desktop-headers-hud.png",
+    "desktopControlBars": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/08-desktop-control-bars.png",
+    "desktopControlInteractive": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/09-desktop-control-bar-interactive.png",
+    "desktopForms": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/10-desktop-forms-avatars.png",
+    "desktopModal": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/11-desktop-modal-open.png",
+    "desktopAlerts": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/12-desktop-system-alerts.png",
+    "mobileHeaders": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/14-mobile-headers-390.png",
+    "mobileControlBar": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/15-mobile-control-bar-390.png",
+    "mobileBottomSheet": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/16-mobile-bottom-sheet-390.png",
+    "mobileAlerts": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/17-mobile-alerts-390.png",
+    "regressionHome": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/18-regression-home.png"
+  },
+  "frames": [
+    {
+      "index": 1,
+      "label": "desktop-palette-ptbr",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/01-desktop-palette-ptbr.png",
+      "subtitle": "Desktop PT-BR: 17 locked palette tokens, official fonts, and separate i18n island",
+      "holdSeconds": 3.2
+    },
+    {
+      "index": 2,
+      "label": "desktop-i18n-typed-ptbr",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/02-desktop-i18n-typed-ptbr.png",
+      "subtitle": "Typed 'Ranked duo Valorant' in Island 1 before switching language in Island 2",
+      "holdSeconds": 2.6
+    },
+    {
+      "index": 3,
+      "label": "desktop-i18n-switched-en",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/03-desktop-i18n-switched-en.png",
+      "subtitle": "Switched to EN across islands instantly while keeping input value intact",
+      "holdSeconds": 3.2
+    },
+    {
+      "index": 4,
+      "label": "desktop-icons-and-buttons",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/04-desktop-icons-and-buttons.png",
+      "subtitle": "13 unified SVG icons, 7 button variants, OAuth buttons, Match and Swap states",
+      "holdSeconds": 3
+    },
+    {
+      "index": 5,
+      "label": "desktop-buttons-loading",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/05-desktop-buttons-loading.png",
+      "subtitle": "Buttons section: loading state blocks double-click (1 trigger recorded)",
+      "holdSeconds": 2.8
+    },
+    {
+      "index": 6,
+      "label": "desktop-headers-hud",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/06-desktop-headers-hud.png",
+      "subtitle": "Headers: LoggedOut, Auth active, Auth 0-token split pill, and RoomHUD A & B",
+      "holdSeconds": 3.2
+    },
+    {
+      "index": 7,
+      "label": "desktop-hud-copied",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/07-desktop-hud-copied.png",
+      "subtitle": "RoomHUD Copy button copied BD-9K4M2P to clipboard with live Copiado feedback",
+      "holdSeconds": 2.6
+    },
+    {
+      "index": 8,
+      "label": "desktop-control-bars",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/08-desktop-control-bars.png",
+      "subtitle": "RoomControlBar variants A-D including minor <18 CameraDisabledTooltip",
+      "holdSeconds": 3.2
+    },
+    {
+      "index": 9,
+      "label": "desktop-control-bar-interactive",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/09-desktop-control-bar-interactive.png",
+      "subtitle": "Interactive RoomControlBar: Mutado, Devices open, Camera on, Waiting match, 6/10 swaps",
+      "holdSeconds": 3.2
+    },
+    {
+      "index": 10,
+      "label": "desktop-forms-avatars",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/10-desktop-forms-avatars.png",
+      "subtitle": "Form fields with #FF2261 error badge, game chips, avatars S/M/L, and StackedWindow",
+      "holdSeconds": 3
+    },
+    {
+      "index": 11,
+      "label": "desktop-modal-open",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/11-desktop-modal-open.png",
+      "subtitle": "Desktop Modal with CalmBackdrop overlay and Escape keyboard dismissal",
+      "holdSeconds": 2.8
+    },
+    {
+      "index": 12,
+      "label": "desktop-system-alerts",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/12-desktop-system-alerts.png",
+      "subtitle": "All 6 standardized System Alerts matching design/boraduo.fig",
+      "holdSeconds": 3.2
+    },
+    {
+      "index": 13,
+      "label": "desktop-alerts-dismissed",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/13-desktop-alerts-dismissed.png",
+      "subtitle": "Clicked Entendi: Rate Limit card dismissed cleanly with live status feedback",
+      "holdSeconds": 2.8
+    },
+    {
+      "index": 14,
+      "label": "mobile-headers-390",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/14-mobile-headers-390.png",
+      "subtitle": "Mobile 390px: compact PT/EN selector, (T) 2T pill, and (T) 0 | Comprar split pill",
+      "holdSeconds": 3.2
+    },
+    {
+      "index": 15,
+      "label": "mobile-control-bar-390",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/15-mobile-control-bar-390.png",
+      "subtitle": "Mobile 390px: 2-row RoomControlBar with >=44x44px touch targets",
+      "holdSeconds": 3.2
+    },
+    {
+      "index": 16,
+      "label": "mobile-bottom-sheet-390",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/16-mobile-bottom-sheet-390.png",
+      "subtitle": "Mobile 390px: Modal adapts into a bottom sheet with drag handle",
+      "holdSeconds": 3
+    },
+    {
+      "index": 17,
+      "label": "mobile-alerts-390",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/17-mobile-alerts-390.png",
+      "subtitle": "Mobile 390px: All 6 System Alerts stacked cleanly for touch",
+      "holdSeconds": 3
+    },
+    {
+      "index": 18,
+      "label": "regression-home",
+      "filePath": "/tmp/boraduo-verify-evidence/issue9-proof-10/video-frames/18-regression-home.png",
+      "subtitle": "Regression check: Home route (/) renders cleanly with global tokens",
+      "holdSeconds": 2.4
+    }
+  ],
+  "launch": {
+    "ok": true,
+    "runId": "issue9-proof-10",
+    "repoRoot": "/Users/marcelomartins/desktop/estudos/boraduo",
+    "gitHead": "84fd9e7",
+    "appUrl": "http://127.0.0.1:55227",
+    "appPort": 55227,
+    "cdpPort": 55228,
+    "astroPid": 61714,
+    "chromePid": 61715,
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "stateDir": "/tmp/boraduo-verify-issue9-proof-10",
+    "evidenceDir": "/tmp/boraduo-verify-evidence/issue9-proof-10",
+    "astroLogPath": "/tmp/boraduo-verify-issue9-proof-10/astro.log",
+    "chromeLogPath": "/tmp/boraduo-verify-issue9-proof-10/chrome.log",
+    "startedAt": "2026-12-24T15:51:56.958Z"
+  },
+  "doctor": {
+    "ok": true,
+    "runId": "issue9-proof-10",
+    "appUrl": "http://127.0.0.1:55227",
+    "cdpPort": 55228,
+    "gitHead": "84fd9e7",
+    "currentGitHead": "84fd9e7",
+    "stateDir": "/tmp/boraduo-verify-issue9-proof-10",
+    "evidenceDir": "/tmp/boraduo-verify-evidence/issue9-proof-10",
+    "checks": {
+      "astroProcessAlive": true,
+      "chromeProcessAlive": true,
+      "httpReady": true,
+      "cdpReady": true,
+      "gitHeadMatch": true
+    }
+  }
+}
