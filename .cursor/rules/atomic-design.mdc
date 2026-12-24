@@ -1,0 +1,56 @@
+---
+description: Enforce Atomic Design component layers, import boundaries, and Tailwind CSS v4 styling conventions
+alwaysApply: true
+---
+
+# Atomic Design & Tailwind CSS v4 Architecture
+
+## Component Layer Structure
+
+Every UI component lives inside one of the four Atomic Design directories under `src/components/`:
+
+```text
+src/components/
+├── atoms/        # Primitive UI building blocks (Button, Badge, Chip, Avatar, Icons, Title, Subtitle, MetaBalls, ClickSpark, GradientText, LinkButton, CustomSwitch)
+├── molecules/    # Composed atoms with focused interaction (FormFields, Modal, Tooltip, SelectAutoComplete, RoomActionButtons, SystemAlerts, RedirectCountdown, OAuthButton)
+├── organisms/    # Feature-level sections & interactive islands (Header, HomeForm, RoomReactive, DesignSystemShowcase, StackedWindow, IslandSyncBanner)
+├── templates/    # Reusable page-level layout shells (BlockPages)
+└── index.ts      # Root barrel re-exporting atoms, molecules, organisms, templates
+```
+
+- Do NOT place component files or folders directly under `src/components/` (only `atoms/`, `molecules/`, `organisms/`, `templates/`, and `index.ts` are permitted).
+- Do NOT recreate `src/components/design-system/`.
+- Keep barrel `index.ts` files in `src/components/` and in each layer (`atoms/`, `molecules/`, `organisms/`, `templates/`).
+
+## Import Direction Rules (Enforced by ESLint `boundaries/dependencies`)
+
+Dependencies must flow strictly downward. Upward imports fail `pnpm lint` and `pnpm check:architecture`:
+
+| Source Layer | Allowed Local Imports | Forbidden Imports |
+| --- | --- | --- |
+| `atoms` | `atoms`, `src/utils/**`, `src/i18n/**`, `src/types.ts` | `molecules`, `organisms`, `templates`, `layouts`, `pages`, `hooks`, `hocs` |
+| `molecules` | `atoms`, `molecules`, `src/utils/**`, `src/i18n/**`, `src/hooks/**`, `src/types.ts` | `organisms`, `templates`, `layouts`, `pages`, `hocs` |
+| `organisms` | `atoms`, `molecules`, `organisms`, `src/utils/**`, `src/i18n/**`, `src/hooks/**`, `src/hocs/**`, `src/types.ts` | `templates`, `layouts`, `pages` |
+| `templates` / `layouts` | `atoms`, `molecules`, `organisms`, `templates`, `layouts`, `src/styles/**`, `src/utils/**`, `src/i18n/**`, `src/hooks/**`, `src/hocs/**`, `src/types.ts`, `src/components/index.ts` | `pages` |
+| `pages` | Any lower layer and shared modules | — |
+| `stories` (`src/**/*.stories.*`) | Any layer and shared modules | — |
+
+## Styling Rules (Tailwind CSS v4)
+
+- Use Tailwind CSS v4 utility classes everywhere. Design tokens live in `src/styles/global.css` inside `@theme static`.
+- **Zero `.scss` files** anywhere under `src/`.
+- **Zero `<style>` tags** in any `.astro` file.
+- Use `cn()` from `src/utils/cn.ts` (`clsx` + `tailwind-merge`) for conditional or composable `className` props.
+- Use the locked official palette tokens from `src/styles/global.css` instead of arbitrary off-brand colors:
+  - Surfaces & neutrals: `bg` (`#221D1D`), `blob` (`#393A3E`), `surface` (`#23262D`), `surface-alt` (`#282828`), `input-bg` (`#252728`), `button-bg` (`#383A3D`), `white` (`#FFFFFF`), `muted` (`#C4C4C4`), `muted-light` (`#D9D9D9`), `black` (`#000000`)
+  - Brand & accents: `pink` (`#FF2261`), `pink-dark` (`#AC2147`), `beige` (`#EDCFAA`), `beige-light` (`#FFF2D7`), `gold` (`#FECF8F`), `blue` (`#4CA9FF`), `lime` (`#D0F119`)
+  - Typography: `font-display` (`Press Start 2P`), `font-sans` (`Poppins`), `font-ui` (`Inter`)
+  - Shadows: `shadow-offset-pink`, `shadow-offset-pink-dark`, `shadow-offset-blue`, `shadow-calm`
+
+## Verification
+
+Run before finishing UI or architecture changes:
+
+```bash
+pnpm check:architecture
+```

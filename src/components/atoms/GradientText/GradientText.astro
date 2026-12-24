@@ -1,0 +1,40 @@
+---
+export interface Props {
+  className?: string;
+  colors?: string[];
+  animationSpeed?: number;
+  showBorder?: boolean;
+}
+
+const {
+  className = "",
+  colors = ["#40ffaa", "#4079ff", "#40ffaa", "#4079ff", "#40ffaa"],
+  animationSpeed = 8,
+  showBorder = false,
+} = Astro.props;
+
+const gradientBackground = `linear-gradient(to right, ${colors.join(", ")})`;
+const animationDuration = `${animationSpeed}s`;
+---
+
+<div
+  class:list={[
+    "relative mx-auto flex max-w-fit flex-row items-center justify-center rounded-[1.25rem] font-medium backdrop-blur-[10px] transition-shadow duration-500 ease-out overflow-hidden cursor-pointer",
+    className,
+  ]}
+>
+  {
+    showBorder && (
+      <div
+        class="absolute inset-0 bg-[length:300%_100%] animate-gradient rounded-[inherit] z-0 pointer-events-none before:content-[''] before:absolute before:rounded-[inherit] before:w-[calc(100%-2px)] before:h-[calc(100%-2px)] before:left-1/2 before:top-1/2 before:-translate-x-1/2 before:-translate-y-1/2 before:bg-[#060606] before:-z-[1]"
+        style={`background-image: ${gradientBackground}; animation-duration: ${animationDuration};`}
+      />
+    )
+  }
+  <div
+    class="inline-block relative z-[2] bg-[length:300%_100%] bg-clip-text text-transparent animate-gradient"
+    style={`background-image: ${gradientBackground}; animation-duration: ${animationDuration};`}
+  >
+    <slot />
+  </div>
+</div>

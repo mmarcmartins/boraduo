@@ -1,14 +1,17 @@
 ---
-import { HomeForm } from "../components/HomeForm";
-import { MetaBalls } from "../components/MetaBalls";
-import Subtitle from "../components/Subtitle.astro";
+import { HomeForm } from "../components/organisms/HomeForm";
+import { MetaBalls } from "../components/atoms/MetaBalls";
+import Subtitle from "../components/atoms/Subtitle/Subtitle.astro";
 import Main from "../layouts/Main.astro";
 ---
 
-<Main title="Boraduo - Home" classes="custom-body">
-  <main class="container">
-    <section class="wrapper">
-      <div class="custom-background">
+<Main
+  title="Boraduo - Home"
+  classes="h-screen justify-center items-start grid grid-rows-[auto]"
+>
+  <main>
+    <section class="grid grid-cols-[repeat(2,1fr)] gap-x-[28px] p-[40px]">
+      <div class="absolute w-full h-full top-0 left-0 -z-[1] overflow-hidden">
         <MetaBalls
           color="#393a3e"
           cursorBallColor="#393a3e"
@@ -23,56 +26,17 @@ import Main from "../layouts/Main.astro";
           client:only
         />
       </div>
-      <div class="hunters">
+      <div class="grid items-center justify-items-center relative">
         <Subtitle subtitle="Encontre seu duo de maneira mais simples" />
         <img
-          class="hunters-fig"
+          class="w-[800px] max-w-[110%]"
           src="/images/duos.png"
           alt="Grupo de caçadores"
         />
       </div>
-      <div class="form">
+      <div class="flex justify-center">
         <HomeForm client:only />
       </div>
     </section>
   </main>
 </Main>
-
-<style is:global>
-  .custom-body {
-    height: 100vh;
-    justify-content: center;
-    align-items: start;
-    display: grid;
-    grid-template-rows: auto;
-  }
-  .custom-background {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    top: 0;
-    z-index: -1;
-    left: 0;
-    overflow: hidden;
-  }
-  .form {
-    display: flex;
-    justify-content: center;
-  }
-  .wrapper {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    column-gap: 28px;
-    padding: 40px;
-  }
-  .hunters {
-    display: grid;
-    align-items: center;
-    justify-items: center;
-    position: relative;
-    .hunters-fig {
-      width: 800px;
-      max-width: 110%;
-    }
-  }
-</style>

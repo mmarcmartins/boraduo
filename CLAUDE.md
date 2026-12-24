@@ -60,18 +60,41 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 
 ## Build & Test
 
-_Add your build and test commands here_
-
 ```bash
-# Example:
-# npm install
-# npm test
+pnpm install             # Install dependencies
+pnpm dev                 # Start Astro dev server
+pnpm lint                # Run ESLint + Atomic Design boundary checks
+pnpm check:architecture  # Run ESLint Atomic Design boundary enforcement
+pnpm build               # Run check:architecture + astro check + astro build
 ```
 
 ## Architecture Overview
 
-_Add a brief overview of your project architecture_
+Boraduo is an Astro 5 + React 18 TypeScript app using Atomic Design for UI components and Tailwind CSS v4 for styling.
+
+- `src/components/atoms/` — Primitive UI building blocks (barrels in `index.ts`).
+- `src/components/molecules/` — Composed atoms with focused interaction (barrels in `index.ts`).
+- `src/components/organisms/` — Feature-level sections and interactive React islands (barrels in `index.ts`).
+- `src/components/templates/` — Reusable page-level layout shells (barrels in `index.ts`).
+- `src/components/index.ts` — Root barrel re-exporting all four layers. Only `atoms/`, `molecules/`, `organisms/`, `templates/`, and `index.ts` may exist directly under `src/components/` (no `design-system/` folder or loose files).
+- `src/layouts/` — Astro page shells (`Main.astro`).
+- `src/pages/` — Astro route entry points.
+- `src/utils/`, `src/i18n/`, `src/hooks/`, `src/hocs/`, `src/types.ts` — Shared utilities, translations, hooks, HOCs, and shared types.
+
+### Import Boundaries (Enforced by `eslint.config.mjs`)
+
+Imports must flow strictly downward (`atoms` -> `molecules` -> `organisms` -> `templates`/`layouts` -> `pages`), checked on `.ts`, `.tsx`, and `.astro` files by `eslint-plugin-boundaries`:
+
+- `atoms`: only `atoms`, `src/utils/**`, `src/i18n/**`, `src/types.ts` (and external packages). Forbids `molecules`, `organisms`, `templates`, `layouts`, `pages`, `hooks`, `hocs`.
+- `molecules`: `atoms`, `molecules`, `src/utils/**`, `src/i18n/**`, `src/hooks/**`, `src/types.ts`. Forbids `organisms`, `templates`, `layouts`, `pages`, `hocs`.
+- `organisms`: `atoms`, `molecules`, `organisms`, `src/utils/**`, `src/i18n/**`, `src/hooks/**`, `src/hocs/**`, `src/types.ts`. Forbids `templates`, `layouts`, `pages`.
+- `templates` & `layouts`: `atoms`, `molecules`, `organisms`, `templates`, `layouts`, `src/styles/**`, shared modules, and `src/components/index.ts`. Forbids `pages`.
+- `pages`: any lower layer.
+- `src/**/*.stories.*`: may import any layer.
 
 ## Conventions & Patterns
 
-_Add your project-specific conventions here_
+- **Tailwind CSS v4 only:** Design tokens live in `src/styles/global.css` (`@theme static`). Zero `.scss` files under `src/` and zero `<style>` tags in `.astro` files.
+- **Locked palette tokens:** `bg` (`#221D1D`), `blob` (`#393A3E`), `surface` (`#23262D`), `surface-alt` (`#282828`), `input-bg` (`#252728`), `button-bg` (`#383A3D`), `pink` (`#FF2261`), `pink-dark` (`#AC2147`), `beige` (`#EDCFAA`), `beige-light` (`#FFF2D7`), `gold` (`#FECF8F`), `blue` (`#4CA9FF`), `lime` (`#D0F119`), `white` (`#FFFFFF`), `muted` (`#C4C4C4`), `muted-light` (`#D9D9D9`), `black` (`#000000`).
+- **Class composition:** Use `cn()` from `src/utils/cn.ts` (`clsx` + `tailwind-merge`).
+- **Verification:** Always run `pnpm check:architecture` and `pnpm build` after component or styling changes.

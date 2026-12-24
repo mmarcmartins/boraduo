@@ -1,0 +1,15 @@
+---
+interface Props {
+  classes?: string;
+  subtitle: string;
+}
+
+const { classes = "", subtitle } = Astro.props;
+---
+
+<h2
+  class:list={[
+    "inline-block bg-beige rounded-md border-2 border-black py-[10px] px-[30px] text-center max-w-full text-[1.2rem] font-light text-white",
+    classes,
+  ]}
+>{subtitle}</h2>

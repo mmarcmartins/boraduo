@@ -1,0 +1,17 @@
+---
+import GradientText from "../GradientText/GradientText.astro";
+
+interface Props {
+  classes?: string;
+}
+
+const { classes = "" } = Astro.props;
+---
+
+<GradientText className={classes}>
+  <a
+    href="/"
+    class="font-display font-normal not-italic text-[3rem] px-[20px] text-inherit underline"
+    >BORADUO</a
+  >
+</GradientText>

@@ -1,0 +1,28 @@
+---
+import Main from "../../../layouts/Main.astro";
+import BackgroundBlocks from "../../organisms/BackgroundBlocks/BackgroundBlocks.astro";
+import Title from "../../atoms/Title/Title.astro";
+
+interface Props {
+  classes?: string;
+  title: string;
+}
+
+const { classes = "", title } = Astro.props;
+---
+
+<Main title={title} header={false}>
+  <main
+    class:list={[
+      "grid grid-cols-1 content-center justify-center text-center [&_img]:max-w-[75%] [&_img]:inline-block [&_img]:align-baseline",
+      classes,
+    ]}
+  >
+    <Title classes="p-[40px]" />
+    <BackgroundBlocks
+      mainClasses="flex-col justify-between items-center h-[calc(100%-100px)] gap-[42px]"
+    >
+      <slot />
+    </BackgroundBlocks>
+  </main>
+</Main>
