@@ -3,9 +3,11 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "allowJs": true,
     "esModuleInterop": true,
     "skipLibCheck": true
-  }
+  },
+  "include": [".astro/types.d.ts", "**/*", ".storybook/**/*"],
+  "exclude": ["dist", "storybook-static", ".vercel"]
 }

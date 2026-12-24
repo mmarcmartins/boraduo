@@ -17,6 +17,7 @@ export default [
   {
     ignores: [
       "dist/**",
+      "storybook-static/**",
       ".astro/**",
       ".vercel/**",
       "node_modules/**",
@@ -126,6 +127,10 @@ export default [
         {
           category: "stories",
           pattern: "src/**/*.stories.*",
+        },
+        {
+          category: "storybook-config",
+          pattern: ".storybook/**",
         },
         {
           category: "types",
@@ -279,6 +284,10 @@ export default [
                 { to: { element: { type: "*" } } },
                 { to: { file: { categories: "*" } } },
               ],
+            },
+            {
+              from: { file: { categories: "storybook-config" } },
+              allow: [{ to: { element: { types: ["styles", "i18n"] } } }],
             },
           ],
         },
