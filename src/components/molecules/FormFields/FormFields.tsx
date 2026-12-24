@@ -417,18 +417,23 @@ export function SearchAutocompleteField({
         )}
       </FieldShell>
 
-      {open && !disabled && (
-        <ul
-          id={listboxId}
-          role="listbox"
-          className="absolute top-[calc(100%+6px)] left-0 right-0 z-[var(--z-dropdown)] max-h-[220px] overflow-y-auto m-0 p-1 list-none bg-surface border border-blob rounded-lg shadow-calm"
-        >
-          {filtered.length === 0 ? (
-            <li className="p-3 font-ui text-xs text-muted text-center">
-              {t.forms.noResults}
-            </li>
-          ) : (
-            filtered.map((opt, idx) => (
+      {open &&
+        !disabled &&
+        (filtered.length === 0 ? (
+          <div
+            id={listboxId}
+            role="status"
+            className="absolute top-[calc(100%+6px)] left-0 right-0 z-[var(--z-dropdown)] p-3 font-ui text-xs text-muted text-center bg-surface border border-blob rounded-lg shadow-calm"
+          >
+            {t.forms.noResults}
+          </div>
+        ) : (
+          <ul
+            id={listboxId}
+            role="listbox"
+            className="absolute top-[calc(100%+6px)] left-0 right-0 z-[var(--z-dropdown)] max-h-[220px] overflow-y-auto m-0 p-1 list-none bg-surface border border-blob rounded-lg shadow-calm"
+          >
+            {filtered.map((opt, idx) => (
               <li key={opt.id} role="option" aria-selected={idx === activeIndex}>
                 <button
                   type="button"
@@ -442,10 +447,9 @@ export function SearchAutocompleteField({
                   <span>{opt.label}</span>
                 </button>
               </li>
-            ))
-          )}
-        </ul>
-      )}
+            ))}
+          </ul>
+        ))}
 
       {selected.length > 0 && (
         <div className="flex flex-wrap gap-2 mt-2">

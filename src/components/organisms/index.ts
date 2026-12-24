@@ -29,5 +29,3 @@ export { HomeForm } from "./HomeForm";
 export { Chat } from "./Chat";
 
 export { RoomReactive } from "./RoomReactive";
-
-export { DesignSystemShowcase, IslandSyncBanner } from "./DesignSystemShowcase";

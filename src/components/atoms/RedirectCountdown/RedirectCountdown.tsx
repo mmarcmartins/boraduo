@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 
 export interface RedirectCountdownProps {
   from?: number;
@@ -7,6 +7,7 @@ export interface RedirectCountdownProps {
   className?: string;
   redirectTo: string;
   separator?: string;
+  onRedirect?: (url: string) => void;
 }
 
 export function RedirectCountdown({
@@ -16,12 +17,20 @@ export function RedirectCountdown({
   className = "",
   redirectTo,
   separator = "",
+  onRedirect,
 }: RedirectCountdownProps) {
   const [count, setCount] = useState(from);
+  const hasRedirected = useRef(false);
 
   const handleRedirect = useCallback(() => {
+    if (hasRedirected.current) return;
+    hasRedirected.current = true;
+    if (onRedirect) {
+      onRedirect(redirectTo);
+      return;
+    }
     window.location.href = redirectTo;
-  }, [redirectTo]);
+  }, [onRedirect, redirectTo]);
 
   const formatNumber = (num: number): string => {
     if (!separator) return num.toString();
@@ -35,8 +44,8 @@ export function RedirectCountdown({
 
   useEffect(() => {
     if (count === to) {
-      handleRedirect();
-      return;
+      const redirectTimer = setTimeout(handleRedirect, 500);
+      return () => clearTimeout(redirectTimer);
     }
 
     const steps = Math.abs(from - to);
@@ -48,7 +57,6 @@ export function RedirectCountdown({
 
         if (nextCount === to) {
           clearInterval(timer);
-          setTimeout(handleRedirect, 500);
         }
 
         return nextCount;

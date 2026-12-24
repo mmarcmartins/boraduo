@@ -1,0 +1,158 @@
+import { Meta, Unstyled } from "@storybook/addon-docs/blocks";
+
+<Meta title="Foundations/Palette" />
+
+export const PALETTE_GROUPS = [
+  {
+    title: "Backgrounds and surfaces",
+    description: "Core dark canvas tones and control fills declared in src/styles/global.css.",
+    swatches: [
+      { name: "bg", cssVar: "--color-bg", hex: "#221D1D", usage: "Primary page canvas and dark ink on light fills." },
+      { name: "blob", cssVar: "--color-blob", hex: "#393A3E", usage: "Borders, dividers, and outer window layers." },
+      { name: "surface", cssVar: "--color-surface", hex: "#23262D", usage: "Cards, modals, alerts, and dropdown panels." },
+      { name: "surfaceAlt", cssVar: "--color-surface-alt", hex: "#282828", usage: "Disabled controls and secondary dark containers." },
+      { name: "inputBg", cssVar: "--color-input-bg", hex: "#252728", usage: "Form field and select control fills." },
+      { name: "buttonBg", cssVar: "--color-button-bg", hex: "#383A3D", usage: "Secondary buttons and highlighted option rows." },
+    ],
+  },
+  {
+    title: "Brand and status accents",
+    description: "High-contrast accent tokens for primary actions, status dots, focus rings, and badges.",
+    swatches: [
+      { name: "pink", cssVar: "--color-pink", hex: "#FF2261", usage: "Primary actions, errors, match state, and offset shadows." },
+      { name: "pinkDark", cssVar: "--color-pink-dark", hex: "#AC2147", usage: "Pressed pink shadow and deep accent contrast." },
+      { name: "beige", cssVar: "--color-beige", hex: "#EDCFAA", usage: "Warm brand fills, swap actions, and warning borders." },
+      { name: "beigeLight", cssVar: "--color-beige-light", hex: "#FFF2D7", usage: "Hover state for beige buttons and surfaces." },
+      { name: "gold", cssVar: "--color-gold", hex: "#FECF8F", usage: "Session-expired indicators and token highlights." },
+      { name: "blue", cssVar: "--color-blue", hex: "#4CA9FF", usage: "Focus-visible outlines, reconnecting states, and info accents." },
+      { name: "lime", cssVar: "--color-lime", hex: "#D0F119", usage: "Privacy guarantee indicator and active positive status." },
+    ],
+  },
+  {
+    title: "Neutrals and ink",
+    description: "Text colors and hard borders used across dark and light surfaces.",
+    swatches: [
+      { name: "white", cssVar: "--color-white", hex: "#FFFFFF", usage: "Primary text on dark surfaces and filled pink buttons." },
+      { name: "mutedLight", cssVar: "--color-muted-light", hex: "#D9D9D9", usage: "Field labels and secondary high-legibility copy." },
+      { name: "muted", cssVar: "--color-muted", hex: "#C4C4C4", usage: "Helper text, descriptions, and disabled labels." },
+      { name: "black", cssVar: "--color-black", hex: "#000000", usage: "Hard button outlines paired with offset shadows." },
+    ],
+  },
+];
+
+# Palette
+
+All 17 palette colors are locked in `src/styles/global.css` under `@theme static`. Every component consumes these tokens through Tailwind utility classes or CSS custom properties.
+
+<Unstyled>
+  <div
+    style={{
+      backgroundColor: "var(--color-bg)",
+      color: "var(--color-white)",
+      padding: "24px",
+      borderRadius: "var(--radius-lg)",
+      border: "1px solid var(--color-blob)",
+      fontFamily: "var(--font-ui)",
+      display: "flex",
+      flexDirection: "column",
+      gap: "28px",
+      marginTop: "16px",
+    }}
+  >
+    {PALETTE_GROUPS.map((group) => (
+      <section key={group.title} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+          <h2
+            style={{
+              margin: 0,
+              fontSize: "1.125rem",
+              fontWeight: 700,
+              color: "var(--color-white)",
+            }}
+          >
+            {group.title}
+          </h2>
+          <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--color-muted)" }}>
+            {group.description}
+          </p>
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+            gap: "12px",
+          }}
+        >
+          {group.swatches.map((swatch) => (
+            <div
+              key={swatch.name}
+              style={{
+                backgroundColor: "var(--color-surface)",
+                border: "1px solid var(--color-blob)",
+                borderRadius: "var(--radius-md)",
+                overflow: "hidden",
+                display: "flex",
+                flexDirection: "column",
+              }}
+            >
+              <div
+                style={{
+                  height: "72px",
+                  backgroundColor: `var(${swatch.cssVar})`,
+                  borderBottom: "1px solid var(--color-blob)",
+                }}
+                aria-hidden="true"
+              />
+              <div
+                style={{
+                  padding: "12px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "6px",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                  }}
+                >
+                  <strong style={{ fontSize: "0.9375rem", color: "var(--color-white)" }}>
+                    {swatch.name}
+                  </strong>
+                  <code
+                    style={{
+                      fontSize: "0.75rem",
+                      color: "var(--color-beige)",
+                      backgroundColor: "var(--color-bg)",
+                      padding: "2px 6px",
+                      borderRadius: "var(--radius-sm)",
+                    }}
+                  >
+                    {swatch.hex}
+                  </code>
+                </div>
+                <code style={{ fontSize: "0.75rem", color: "var(--color-muted-light)" }}>
+                  {swatch.cssVar}
+                </code>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: "0.75rem",
+                    lineHeight: 1.45,
+                    color: "var(--color-muted)",
+                  }}
+                >
+                  {swatch.usage}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Unstyled>

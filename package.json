@@ -9,6 +9,8 @@
     "check:architecture": "eslint .",
     "build": "pnpm check:architecture && astro check && astro build",
     "preview": "astro preview",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
     "format": "prettier --write ./src",
     "astro": "astro"
   },
@@ -41,6 +43,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@storybook/addon-a11y": "^9.1.22",
+    "@storybook/addon-docs": "^9.1.22",
+    "@storybook/react-vite": "^9.1.22",
     "eslint": "^10.17.0",
     "eslint-import-resolver-typescript": "^4.4.6",
     "eslint-plugin-astro": "^3.2.3",
@@ -48,6 +53,7 @@
     "pre-commit": "^1.2.2",
     "prettier": "^3.3.3",
     "prettier-plugin-astro": "^0.14.1",
+    "storybook": "^9.1.22",
     "typescript-eslint": "^8.77.0"
   }
 }
