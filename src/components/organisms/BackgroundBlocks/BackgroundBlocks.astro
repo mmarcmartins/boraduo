@@ -1,0 +1,50 @@
+---
+import { MetaBalls } from "../../atoms/MetaBalls";
+import { cn } from "../../../utils/cn";
+
+interface Props {
+  classes?: string;
+  mainClasses?: string;
+}
+
+const { classes, mainClasses } = Astro.props;
+
+const containerClass = cn(
+  "flex relative mx-auto my-0 w-full h-[calc(100vh-128px)] overflow-hidden justify-center items-center",
+  classes,
+);
+
+const mainClass = cn(
+  "absolute w-[80%] h-full border border-black rounded-t-md rounded-b-none left-0 right-[40px] m-auto top-[100px] bg-surface z-[3] flex justify-center items-start p-[32px]",
+  mainClasses,
+);
+---
+
+<div class={containerClass}>
+  <div
+    class="absolute w-[80%] border border-black rounded-t-md rounded-b-none left-0 right-0 m-auto z-[1] top-0 h-[150%] bg-blob"
+  >
+  </div>
+  <div
+    class="absolute w-[80%] h-full border border-black rounded-t-md rounded-b-none left-[-100px] right-0 m-auto top-[50px] bg-beige z-[2]"
+  >
+  </div>
+  <div class={mainClass}>
+    <div class="absolute w-full h-full -z-[1] top-0">
+      <MetaBalls
+        color="#393a3e"
+        cursorBallColor="#393a3e"
+        cursorBallSize={2}
+        ballCount={20}
+        animationSize={10}
+        enableMouseInteraction={true}
+        enableTransparency={true}
+        hoverSmoothness={0.15}
+        clumpFactor={0.9}
+        speed={0.2}
+        client:only
+      />
+    </div>
+    <slot />
+  </div>
+</div>

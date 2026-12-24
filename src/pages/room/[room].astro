@@ -1,22 +1,12 @@
 ---
 import Main from "../../layouts/Main.astro";
-import { RoomReactive } from "../../components/RoomReactive";
+import { RoomReactive } from "../../components/organisms/RoomReactive";
 ---
 
 <Main title="Boraduo - Sala" header={false}>
-  <main class="container">
+  <main
+    class="max-w-full w-[1920px] h-screen p-[20px] bg-[url('/images/bgroom.svg')] bg-no-repeat bg-left-bottom"
+  >
     <RoomReactive client:only="react" />
   </main>
 </Main>
-
-<style scoped>
-  .container {
-    max-width: 100%;
-    width: 1920px;
-    height: 100vh;
-    padding: 20px;
-    background-image: url(/images/bgroom.svg);
-    background-repeat: no-repeat;
-    background-position: bottom left;
-  }
-</style>

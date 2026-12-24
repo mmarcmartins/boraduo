@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@theme static {
+  --color-bg: #221D1D;
+  --color-blob: #393A3E;
+  --color-surface: #23262D;
+  --color-surface-alt: #282828;
+  --color-input-bg: #252728;
+  --color-button-bg: #383A3D;
+  --color-pink: #FF2261;
+  --color-pink-dark: #AC2147;
+  --color-beige: #EDCFAA;
+  --color-beige-light: #FFF2D7;
+  --color-gold: #FECF8F;
+  --color-blue: #4CA9FF;
+  --color-lime: #D0F119;
+  --color-white: #FFFFFF;
+  --color-muted: #C4C4C4;
+  --color-muted-light: #D9D9D9;
+  --color-black: #000000;
+
+  --font-display: "Press Start 2P", monospace;
+  --font-sans: "Poppins", sans-serif;
+  --font-ui: "Inter", sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: normal;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: normal;
+  --text-md: 1rem;
+  --text-md--line-height: normal;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: normal;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: normal;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: normal;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 9999px;
+
+  --shadow-offset-pink: 4px 4px 0 0 #FF2261;
+  --shadow-offset-pink-dark: 4px 4px 0 0 #AC2147;
+  --shadow-offset-blue: 4px 4px 0 0 #4CA9FF;
+  --shadow-calm: 0 12px 32px rgba(0, 0, 0, 0.45);
+
+  --breakpoint-mobile: 390px;
+  --breakpoint-tablet: 768px;
+  --breakpoint-desktop: 1280px;
+  --breakpoint-wide: 1920px;
+
+  --animate-bd-spin: bd-spin 750ms linear infinite;
+  --animate-bd-sheet-up: bd-sheet-up 180ms ease-out;
+  --animate-gradient: gradient linear infinite;
+  --animate-continuous-bounce: continuous-bounce 0.6s ease-in-out infinite alternate;
+}
+
+:root {
+  --z-base: 1;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-tooltip: 400;
+  --z-modal-backdrop: 900;
+  --z-modal: 1000;
+  --z-toast: 1100;
+
+  --touch-target-min: 44px;
+  --transition-fast: 140ms ease;
+  --transition-base: 200ms ease;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-white);
+    font-family: var(--font-sans);
+    line-height: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-white);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-style: normal;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.white-progress {
+  background-color: var(--color-white) !important;
+}
+
+@keyframes gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes bd-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bd-sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0.8;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes continuous-bounce {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(2px);
+  }
+}

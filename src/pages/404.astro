@@ -1,32 +1,15 @@
 ---
-import Subtitle from "../components/Subtitle.astro";
-import { ActionButton } from "../components/ActionButton";
-import BlockPages from "../components/BlockPages.astro";
-import LinkButton from "../components/LinkButton.astro";
+import Subtitle from "../components/atoms/Subtitle/Subtitle.astro";
+import BlockPages from "../components/templates/BlockPages/BlockPages.astro";
+import AstroLinkButton from "../components/atoms/AstroLinkButton/AstroLinkButton.astro";
 ---
 
 <BlockPages title="Boraduo - Página não encontrada">
   <Subtitle subtitle="Parece que você está perdido, confie no mago !" />
-  <div class="description">
+  <div>
     <img src="/images/mage.svg" alt="você está perdido" />
   </div>
-  <LinkButton href="/" classes="btn-not-found">
+  <AstroLinkButton href="/" classes="max-w-[300px]">
     Voltar a tela inicial
-  </LinkButton>
+  </AstroLinkButton>
 </BlockPages>
-
-<style is:global>
-  .home-link {
-    text-decoration: none;
-    color: #fff;
-    text-align: center;
-    width: 100%;
-    font-weight: 300;
-  }
-  .btn-not-found {
-    max-width: 300px;
-  }
-  .header-title {
-    padding: 40px;
-  }
-</style>

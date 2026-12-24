@@ -1,0 +1,20 @@
+---
+import type { AnchorHTMLAttributes } from "react";
+
+interface Props extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  classes?: string;
+  href: string;
+}
+
+const { classes = "", href } = Astro.props;
+---
+
+<a
+  class:list={[
+    "flex relative w-full justify-between items-center bg-button-bg py-[15px] px-[30px] border border-surface transition-[border-color] duration-100 ease-in-out text-white text-md text-left font-light no-underline hover:cursor-pointer hover:border-white hover:after:right-0 hover:after:bottom-0 after:block after:absolute after:content-[''] after:w-full after:h-full after:bottom-[-10px] after:right-[-10px] after:bg-pink after:-z-[1] after:transition-[bottom,right] after:duration-200 after:ease-in-out",
+    classes,
+  ]}
+  href={href}
+>
+  <slot />
+</a>
