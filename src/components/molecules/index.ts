@@ -36,3 +36,9 @@ export {
   HomeFormFooter,
   type HomeFormFooterProps,
 } from "./HomeFormFooter";
+
+export {
+  BenefitList,
+  type BenefitListProps,
+  type BenefitListVariant,
+} from "./BenefitList";
