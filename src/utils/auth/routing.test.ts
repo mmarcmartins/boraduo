@@ -1,0 +1,341 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import type { AuthSession, AuthUser } from "../../types.ts";
+import {
+  createAuthClient,
+  parseAuthSession,
+  parseDevOutcome,
+  readAuthClientConfig,
+} from "./client.ts";
+import {
+  formatSuspensionDeadline,
+  parseAuthErrorParams,
+  parseAuthProvider,
+  resolvePostAuthDestination,
+  resolveRouteGuardRedirect,
+  type SuspensionDeadlineCopy,
+} from "./routing.ts";
+
+const USER: AuthUser = { id: "user-1", name: "Player One" };
+
+const PT_COPY: SuspensionDeadlineCopy = {
+  deadlineTemporary: "Prazo: {duration} • Até {date}",
+  deadlinePermanent: "Suspensão permanente",
+  durationOne: "1 dia",
+  durationOther: "{days} dias",
+};
+
+const EN_COPY: SuspensionDeadlineCopy = {
+  deadlineTemporary: "Duration: {duration} • Until {date}",
+  deadlinePermanent: "Permanent suspension",
+  durationOne: "1 day",
+  durationOther: "{days} days",
+};
+
+describe("resolvePostAuthDestination", () => {
+  it("routes each session status to its expected destination", () => {
+    const cases: Array<[AuthSession, string]> = [
+      [{ status: "unauthenticated" }, "/auth/error"],
+      [{ status: "onboarding_required", user: USER }, "/onboarding"],
+      [{ status: "active", user: USER }, "/"],
+      [
+        {
+          status: "suspended",
+          user: USER,
+          suspension: {
+            kind: "temporary",
+            days: 7,
+            untilIso: "2026-12-30T15:00:00.000Z",
+          },
+        },
+        "/suspended",
+      ],
+      [
+        {
+          status: "suspended",
+          user: USER,
+          suspension: { kind: "permanent" },
+        },
+        "/suspended",
+      ],
+    ];
+
+    for (const [session, expected] of cases) {
+      assert.equal(resolvePostAuthDestination(session), expected);
+    }
+  });
+});
+
+describe("resolveRouteGuardRedirect", () => {
+  const suspended: AuthSession = {
+    status: "suspended",
+    user: USER,
+    suspension: { kind: "permanent" },
+  };
+  const active: AuthSession = { status: "active", user: USER };
+  const onboarding: AuthSession = { status: "onboarding_required", user: USER };
+  const unauthenticated: AuthSession = { status: "unauthenticated" };
+
+  it("redirects suspended users from protected routes to /suspended", () => {
+    const protectedPaths = [
+      "/",
+      "/room",
+      "/room/demo",
+      "/profile",
+      "/profile/",
+      "/tokens",
+      "/buy",
+      "/buy/checkout",
+    ];
+    for (const path of protectedPaths) {
+      assert.equal(resolveRouteGuardRedirect(suspended, path), "/suspended");
+    }
+  });
+
+  it("allows suspended users on /suspended, logout, terms, and unrelated prefixes", () => {
+    const allowedPaths = [
+      "/suspended",
+      "/suspended/",
+      "/api/auth/logout",
+      "/terms",
+      "/auth/error",
+      "/rooms",
+    ];
+    for (const path of allowedPaths) {
+      assert.equal(resolveRouteGuardRedirect(suspended, path), null);
+    }
+  });
+
+  it("redirects non-suspended users away from /suspended", () => {
+    for (const session of [unauthenticated, onboarding, active]) {
+      assert.equal(resolveRouteGuardRedirect(session, "/suspended"), "/");
+      assert.equal(resolveRouteGuardRedirect(session, "/suspended/"), "/");
+      assert.equal(resolveRouteGuardRedirect(session, "/"), null);
+      assert.equal(resolveRouteGuardRedirect(session, "/room/demo"), null);
+    }
+  });
+});
+
+describe("parseAuthProvider", () => {
+  it("accepts google and discord and rejects everything else", () => {
+    assert.equal(parseAuthProvider("google"), "google");
+    assert.equal(parseAuthProvider("discord"), "discord");
+    for (const invalid of [
+      "github",
+      "GOOGLE",
+      "",
+      "toString",
+      "constructor",
+      null,
+      undefined,
+      42,
+    ]) {
+      assert.equal(parseAuthProvider(invalid), null);
+    }
+  });
+});
+
+describe("parseAuthErrorParams", () => {
+  it("extracts valid provider and reason", () => {
+    const result = parseAuthErrorParams(
+      new URLSearchParams("provider=discord&reason=expired"),
+    );
+    assert.deepEqual(result, { provider: "discord", reason: "expired" });
+  });
+
+  it("maps standard OAuth error codes when reason is absent", () => {
+    assert.deepEqual(
+      parseAuthErrorParams(
+        new URLSearchParams("provider=google&error=access_denied"),
+      ),
+      { provider: "google", reason: "cancelled" },
+    );
+    assert.deepEqual(
+      parseAuthErrorParams(
+        new URLSearchParams("error=temporarily_unavailable"),
+      ),
+      { provider: null, reason: "server_error" },
+    );
+  });
+
+  it("falls back safely on unknown or prototype-key values", () => {
+    assert.deepEqual(
+      parseAuthErrorParams(
+        new URLSearchParams("provider=constructor&reason=toString"),
+      ),
+      { provider: null, reason: "provider_error" },
+    );
+  });
+});
+
+describe("formatSuspensionDeadline", () => {
+  it("formats temporary suspensions in pt-BR and en with singular/plural days", () => {
+    assert.equal(
+      formatSuspensionDeadline(
+        { kind: "temporary", days: 7, untilIso: "2026-12-30T15:00:00.000Z" },
+        "pt-BR",
+        PT_COPY,
+      ),
+      "Prazo: 7 dias • Até 30/12",
+    );
+    assert.equal(
+      formatSuspensionDeadline(
+        { kind: "temporary", days: 1, untilIso: "2026-12-30T15:00:00.000Z" },
+        "pt-BR",
+        PT_COPY,
+      ),
+      "Prazo: 1 dia • Até 30/12",
+    );
+    assert.equal(
+      formatSuspensionDeadline(
+        { kind: "temporary", days: 7, untilIso: "2026-12-30T15:00:00.000Z" },
+        "en",
+        EN_COPY,
+      ),
+      "Duration: 7 days • Until 12/30",
+    );
+    assert.equal(
+      formatSuspensionDeadline(
+        { kind: "temporary", days: 1, untilIso: "2026-12-30T15:00:00.000Z" },
+        "en",
+        EN_COPY,
+      ),
+      "Duration: 1 day • Until 12/30",
+    );
+  });
+
+  it("formats permanent suspensions using deadlinePermanent", () => {
+    assert.equal(
+      formatSuspensionDeadline({ kind: "permanent" }, "pt-BR", PT_COPY),
+      "Suspensão permanente",
+    );
+    assert.equal(
+      formatSuspensionDeadline({ kind: "permanent" }, "en", EN_COPY),
+      "Permanent suspension",
+    );
+  });
+});
+
+describe("parseAuthSession", () => {
+  it("parses all valid AuthSession variants", () => {
+    assert.deepEqual(parseAuthSession({ status: "unauthenticated" }), {
+      status: "unauthenticated",
+    });
+    assert.deepEqual(
+      parseAuthSession({ status: "onboarding_required", user: USER }),
+      { status: "onboarding_required", user: USER },
+    );
+    assert.deepEqual(parseAuthSession({ status: "active", user: USER }), {
+      status: "active",
+      user: USER,
+    });
+    assert.deepEqual(
+      parseAuthSession({
+        status: "suspended",
+        user: USER,
+        suspension: {
+          kind: "temporary",
+          days: 7,
+          untilIso: "2026-12-30T15:00:00.000Z",
+        },
+      }),
+      {
+        status: "suspended",
+        user: USER,
+        suspension: {
+          kind: "temporary",
+          days: 7,
+          untilIso: "2026-12-30T15:00:00.000Z",
+        },
+      },
+    );
+    assert.deepEqual(
+      parseAuthSession({
+        status: "suspended",
+        user: USER,
+        suspension: { kind: "permanent" },
+      }),
+      {
+        status: "suspended",
+        user: USER,
+        suspension: { kind: "permanent" },
+      },
+    );
+  });
+
+  it("rejects malformed or illegal payloads", () => {
+    const invalidPayloads: unknown[] = [
+      null,
+      [],
+      "active",
+      { status: "unknown" },
+      { status: "active" },
+      { status: "active", user: { id: "", name: "Empty ID" } },
+      { status: "suspended", user: USER },
+      {
+        status: "suspended",
+        user: USER,
+        suspension: { kind: "temporary", days: 0, untilIso: "2026-12-30T15:00:00.000Z" },
+      },
+      {
+        status: "suspended",
+        user: USER,
+        suspension: { kind: "temporary", days: 7, untilIso: "not-a-date" },
+      },
+    ];
+    for (const payload of invalidPayloads) {
+      assert.equal(parseAuthSession(payload), null);
+    }
+  });
+});
+
+describe("readAuthClientConfig and dev adapter", () => {
+  it("selects dev or http adapter from env", () => {
+    assert.deepEqual(readAuthClientConfig({ PUBLIC_AUTH_ADAPTER: "dev" }), {
+      adapter: "dev",
+    });
+    assert.deepEqual(
+      readAuthClientConfig({ API_URL: "https://api.boraduo.com" }),
+      { adapter: "http", apiUrl: "https://api.boraduo.com" },
+    );
+    assert.deepEqual(readAuthClientConfig({ DEV: true }), { adapter: "dev" });
+    assert.throws(() => readAuthClientConfig({}));
+  });
+
+  it("produces all four OAuth outcomes through the dev adapter", async () => {
+    const client = createAuthClient({ adapter: "dev" });
+    const callback = new URL("http://localhost:4401/api/auth/callback");
+
+    const cancelUrl = client.authorizeUrl("google", callback, "cancelled");
+    assert.deepEqual(parseAuthErrorParams(cancelUrl.searchParams), {
+      provider: "google",
+      reason: "cancelled",
+    });
+
+    for (const outcome of [
+      "onboarding_required",
+      "active",
+      "suspended",
+      "suspended_permanent",
+    ] as const) {
+      assert.equal(parseDevOutcome(outcome), outcome);
+      const authUrl = client.authorizeUrl("discord", callback, outcome);
+      const code = authUrl.searchParams.get("code");
+      if (!code) {
+        assert.ok(code, `Expected code for outcome ${outcome}`);
+        return;
+      }
+      const grant = await client.exchangeCode(code, callback);
+      const expectedStatus =
+        outcome === "suspended_permanent" ? "suspended" : outcome;
+      assert.equal(grant.session.status, expectedStatus);
+      const fetched = await client.fetchSession(grant.token);
+      assert.equal(fetched.status, expectedStatus);
+    }
+
+    assert.deepEqual(await client.fetchSession("unknown-token"), {
+      status: "unauthenticated",
+    });
+    await assert.rejects(() => client.exchangeCode("bad-code", callback));
+  });
+});
