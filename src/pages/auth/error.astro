@@ -1,0 +1,20 @@
+---
+import { AuthErrorView } from "../../components/organisms/AuthErrorView";
+import Main from "../../layouts/Main.astro";
+import {
+  AUTH_LAST_PROVIDER_COOKIE,
+  parseAuthErrorParams,
+  parseAuthProvider,
+} from "../../utils/auth";
+
+const parsed = parseAuthErrorParams(Astro.url.searchParams);
+const fallbackProvider = parseAuthProvider(
+  Astro.cookies.get(AUTH_LAST_PROVIDER_COOKIE)?.value,
+);
+const provider = parsed.provider ?? fallbackProvider;
+const reason = parsed.reason;
+---
+
+<Main title="Boraduo - Erro de acesso" header={false}>
+  <AuthErrorView client:load provider={provider} reason={reason} />
+</Main>

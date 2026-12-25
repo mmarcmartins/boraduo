@@ -32,3 +32,6 @@ export { RoomReactive } from "./RoomReactive";
 
 export { LoggedOutHome } from "./LoggedOutHome";
 export type { LoggedOutHomeProps } from "./LoggedOutHome";
+
+export { AuthErrorView, resolveAuthErrorRetryHref } from "./AuthErrorView";
+export type { AuthErrorViewProps } from "./AuthErrorView";
