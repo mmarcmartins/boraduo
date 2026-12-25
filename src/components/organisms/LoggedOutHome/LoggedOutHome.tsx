@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { MetaBalls, OAuthButton, StatusBadge } from "../../atoms";
-import { BenefitList } from "../../molecules";
+import { MetaBalls } from "../../atoms/MetaBalls";
+import { OAuthButton } from "../../atoms/OAuthButton";
+import { StatusBadge } from "../../atoms/StatusBadge";
+import { BenefitList } from "../../molecules/BenefitList";
 import { HeaderLoggedOut } from "../HeaderLoggedOut";
 import { useI18n } from "../../../i18n";
 import type { AuthProvider } from "../../../types";
@@ -12,6 +14,12 @@ export interface LoggedOutHomeProps {
   termsHref?: string;
   className?: string;
 }
+
+const navigateToOAuthStart = (provider: AuthProvider) => {
+  window.location.assign(
+    `/api/auth/start?provider=${encodeURIComponent(provider)}`,
+  );
+};
 
 export function LoggedOutHome({
   onOAuthStart,
@@ -36,7 +44,8 @@ export function LoggedOutHome({
     setPendingProvider(provider);
 
     try {
-      const result = onOAuthStart?.(provider);
+      const start = onOAuthStart ?? navigateToOAuthStart;
+      const result = start(provider);
       if (result && typeof (result as Promise<void>).then === "function") {
         void (result as Promise<void>).catch(() => {
           pendingRef.current = null;

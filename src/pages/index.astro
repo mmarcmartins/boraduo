@@ -1,42 +1,63 @@
 ---
 import { HomeForm } from "../components/organisms/HomeForm";
+import { LoggedOutHome } from "../components/organisms/LoggedOutHome";
 import { MetaBalls } from "../components/atoms/MetaBalls";
 import Subtitle from "../components/atoms/Subtitle/Subtitle.astro";
 import Main from "../layouts/Main.astro";
+
+const session = Astro.locals.session;
+
+if (session.status === "onboarding_required") {
+  return Astro.redirect("/onboarding", 302);
+}
+
+if (session.status === "suspended") {
+  return Astro.redirect("/suspended", 302);
+}
+
+const isAuthenticated = session.status === "active";
 ---
 
-<Main
-  title="Boraduo - Home"
-  classes="h-screen justify-center items-start grid grid-rows-[auto]"
->
-  <main>
-    <section class="grid grid-cols-[repeat(2,1fr)] gap-x-[28px] p-[40px]">
-      <div class="absolute w-full h-full top-0 left-0 -z-[1] overflow-hidden">
-        <MetaBalls
-          color="#393a3e"
-          cursorBallColor="#393a3e"
-          cursorBallSize={2}
-          ballCount={15}
-          animationSize={10}
-          enableMouseInteraction={true}
-          enableTransparency={true}
-          hoverSmoothness={0.15}
-          clumpFactor={0.8}
-          speed={0.2}
-          client:only
-        />
-      </div>
-      <div class="grid items-center justify-items-center relative">
-        <Subtitle subtitle="Encontre seu duo de maneira mais simples" />
-        <img
-          class="w-[800px] max-w-[110%]"
-          src="/images/duos.png"
-          alt="Grupo de caçadores"
-        />
-      </div>
-      <div class="flex justify-center">
-        <HomeForm client:only />
-      </div>
-    </section>
-  </main>
-</Main>
+{
+  isAuthenticated ? (
+    <Main
+      title="Boraduo - Home"
+      classes="h-screen justify-center items-start grid grid-rows-[auto]"
+    >
+      <main>
+        <section class="grid grid-cols-[repeat(2,1fr)] gap-x-[28px] p-[40px]">
+          <div class="absolute w-full h-full top-0 left-0 -z-[1] overflow-hidden">
+            <MetaBalls
+              color="#393a3e"
+              cursorBallColor="#393a3e"
+              cursorBallSize={2}
+              ballCount={15}
+              animationSize={10}
+              enableMouseInteraction={true}
+              enableTransparency={true}
+              hoverSmoothness={0.15}
+              clumpFactor={0.8}
+              speed={0.2}
+              client:only
+            />
+          </div>
+          <div class="grid items-center justify-items-center relative">
+            <Subtitle subtitle="Encontre seu duo de maneira mais simples" />
+            <img
+              class="w-[800px] max-w-[110%]"
+              src="/images/duos.png"
+              alt="Grupo de caçadores"
+            />
+          </div>
+          <div class="flex justify-center">
+            <HomeForm client:only />
+          </div>
+        </section>
+      </main>
+    </Main>
+  ) : (
+    <Main title="Boraduo" header={false}>
+      <LoggedOutHome client:load />
+    </Main>
+  )
+}
