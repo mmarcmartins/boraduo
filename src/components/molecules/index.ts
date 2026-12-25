@@ -42,3 +42,5 @@ export {
   type BenefitListProps,
   type BenefitListVariant,
 } from "./BenefitList";
+
+export { LoginTipBox, type LoginTipBoxProps } from "./LoginTipBox";
