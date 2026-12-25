@@ -1,0 +1,17 @@
+---
+import { SuspendedAccountView } from "../components/organisms/SuspendedAccountView";
+import Main from "../layouts/Main.astro";
+
+const session = Astro.locals.session;
+
+if (session.status !== "suspended") {
+  return Astro.redirect(
+    session.status === "onboarding_required" ? "/onboarding" : "/",
+    302,
+  );
+}
+---
+
+<Main title="Boraduo - Conta suspensa" header={false}>
+  <SuspendedAccountView client:load suspension={session.suspension} />
+</Main>
