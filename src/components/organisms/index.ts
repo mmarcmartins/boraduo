@@ -35,3 +35,9 @@ export type { LoggedOutHomeProps } from "./LoggedOutHome";
 
 export { AuthErrorView, resolveAuthErrorRetryHref } from "./AuthErrorView";
 export type { AuthErrorViewProps } from "./AuthErrorView";
+
+export {
+  DEFAULT_SUPPORT_EMAIL,
+  SuspendedAccountView,
+} from "./SuspendedAccountView";
+export type { SuspendedAccountViewProps } from "./SuspendedAccountView";
