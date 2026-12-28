@@ -42,6 +42,7 @@ export function RedirectCountdown({
       .replace(/,/g, separator);
   };
 
+  // eslint-disable-next-line no-restricted-syntax -- drive countdown interval timer
   useEffect(() => {
     if (count === to) {
       const redirectTimer = setTimeout(handleRedirect, 500);

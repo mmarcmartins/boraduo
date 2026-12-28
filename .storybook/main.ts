@@ -1,6 +1,22 @@
 import type { StorybookConfig } from "@storybook/react-vite";
 import tailwindcss from "@tailwindcss/vite";
 
+const fromRoot = (relativePath: string) =>
+  decodeURIComponent(new URL(`../${relativePath}`, import.meta.url).pathname);
+
+const PATH_ALIASES = {
+  "@components": fromRoot("src/components"),
+  "@atoms": fromRoot("src/components/atoms"),
+  "@molecules": fromRoot("src/components/molecules"),
+  "@organisms": fromRoot("src/components/organisms"),
+  "@templates": fromRoot("src/components/templates"),
+  "@layouts": fromRoot("src/layouts"),
+  "@utils": fromRoot("src/utils"),
+  "@i18n": fromRoot("src/i18n"),
+  "@hooks": fromRoot("src/hooks"),
+  "@": fromRoot("src"),
+};
+
 function hasTailwindPlugin(plugins: unknown): boolean {
   if (!Array.isArray(plugins)) {
     return (
@@ -27,6 +43,15 @@ const config: StorybookConfig = {
     if (!hasTailwindPlugin(existingPlugins)) {
       viteConfig.plugins = [...existingPlugins, tailwindcss()];
     }
+    viteConfig.resolve = {
+      ...viteConfig.resolve,
+      alias: {
+        ...(Array.isArray(viteConfig.resolve?.alias)
+          ? {}
+          : viteConfig.resolve?.alias),
+        ...PATH_ALIASES,
+      },
+    };
     return viteConfig;
   },
 };

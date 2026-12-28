@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { HeartIcon, SwapIcon } from "../../atoms/Icons";
+import { HeartIcon, SwapIcon } from "@atoms/Icons";
 import { useI18n } from "../../../i18n";
 import { cn } from "../../../utils/cn";
 

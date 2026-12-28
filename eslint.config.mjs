@@ -13,6 +13,53 @@ const ALL_COMPONENT_LAYERS = [
   "pages",
 ];
 
+const NO_USE_EFFECT_RULE = {
+  selector:
+    "CallExpression[callee.name='useEffect'], CallExpression[callee.property.name='useEffect']",
+  message:
+    "Avoid useEffect. Derive state during render or handle side effects in event handlers. Only disable with a justification when syncing with an external system is strictly necessary.",
+};
+
+const NO_COMPONENT_UTILS_RULE = {
+  selector:
+    "Program > FunctionDeclaration[id.name=/^[a-z]/], Program > ExportNamedDeclaration > FunctionDeclaration[id.name=/^[a-z]/], Program > VariableDeclaration > VariableDeclarator[id.name=/^[a-z]/][init.type=/^(ArrowFunctionExpression|FunctionExpression)$/], Program > ExportNamedDeclaration > VariableDeclaration > VariableDeclarator[id.name=/^[a-z]/][init.type=/^(ArrowFunctionExpression|FunctionExpression)$/]",
+  message:
+    "Move non-component helper functions out of component .tsx files into a colocated *.utils.ts file.",
+};
+
+const RELATIVE_COMPONENT_IMPORT_PATTERNS = [
+  "../atoms",
+  "../atoms/*",
+  "../../atoms",
+  "../../atoms/*",
+  "../../../atoms",
+  "../../../atoms/*",
+  "../molecules",
+  "../molecules/*",
+  "../../molecules",
+  "../../molecules/*",
+  "../../../molecules",
+  "../../../molecules/*",
+  "../organisms",
+  "../organisms/*",
+  "../../organisms",
+  "../../organisms/*",
+  "../../../organisms",
+  "../../../organisms/*",
+  "../templates",
+  "../templates/*",
+  "../../templates",
+  "../../templates/*",
+  "../../../templates",
+  "../../../templates/*",
+  "../components",
+  "../components/*",
+  "../../components",
+  "../../components/*",
+  "../../../components",
+  "../../../components/*",
+];
+
 export default [
   {
     ignores: [
@@ -302,6 +349,40 @@ export default [
             },
           ],
         },
+      ],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx,astro}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: RELATIVE_COMPONENT_IMPORT_PATTERNS,
+              message:
+                "Use component path aliases (@atoms/*, @molecules/*, @organisms/*, @templates/*, @components/*) instead of relative parent imports.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": ["error", NO_USE_EFFECT_RULE],
+    },
+  },
+  {
+    files: ["src/components/**/*.tsx"],
+    ignores: ["**/*.stories.tsx", "**/*.test.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        NO_USE_EFFECT_RULE,
+        NO_COMPONENT_UTILS_RULE,
       ],
     },
   },

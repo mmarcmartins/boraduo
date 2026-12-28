@@ -8,19 +8,11 @@ import {
 } from "react-icons/pi";
 import { IoIosExit } from "react-icons/io";
 
-import { ButtonControl } from "../../atoms";
+import { ButtonControl } from "@atoms";
 import { Chat } from "../Chat";
 import { showSuccessToast, showErrorToast } from "../../../utils/toast";
 
-type ControlsState = {
-  camera: boolean;
-  microphone: boolean;
-};
-
-type ControlsAction = {
-  type: string;
-  payload: boolean;
-};
+import { controlsReducer, type ControlsState } from "./RoomReactive.utils";
 
 const iconConfig = {
   size: "2em",
@@ -28,23 +20,6 @@ const iconConfig = {
 };
 
 const shelterClass = "bg-surface-alt rounded-md border border-beige";
-
-const controlsReducer = (state: ControlsState, action: ControlsAction) => {
-  switch (action.type) {
-    case "TOGGLE_CAMERA":
-      return {
-        ...state,
-        camera: action.payload,
-      };
-    case "TOGGLE_MICROPHONE":
-      return {
-        ...state,
-        microphone: action.payload,
-      };
-    default:
-      return state;
-  }
-};
 
 export const RoomReactive = () => {
   const initialState: ControlsState = {

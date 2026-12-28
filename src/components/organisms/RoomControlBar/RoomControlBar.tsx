@@ -6,13 +6,13 @@ import {
   MinorWarningIcon,
   MutedIcon,
   Tooltip,
-} from "../../atoms";
+} from "@atoms";
 import {
   MatchButton,
   SwapDuoButton,
   type MatchButtonState,
   type SwapButtonState,
-} from "../../molecules";
+} from "@molecules";
 import { useI18n } from "../../../i18n";
 import { cn } from "../../../utils/cn";
 

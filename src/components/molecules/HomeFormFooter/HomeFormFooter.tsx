@@ -1,4 +1,4 @@
-import { ActionButton } from "../../atoms/ActionButton";
+import { ActionButton } from "@atoms/ActionButton";
 import { cn } from "../../../utils/cn";
 
 export type HomeFormFooterProps = {

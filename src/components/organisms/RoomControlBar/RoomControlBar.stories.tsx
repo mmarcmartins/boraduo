@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
-import type { MatchButtonState, SwapButtonState } from "../../molecules";
+import type { MatchButtonState, SwapButtonState } from "@molecules";
 import {
   RoomControlBar,
   type CameraControlState,

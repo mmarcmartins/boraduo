@@ -1,5 +1,5 @@
-import { Button } from "../../atoms/Button";
-import { SignalBarsIcon } from "../../atoms/Icons";
+import { Button } from "@atoms/Button";
+import { SignalBarsIcon } from "@atoms/Icons";
 import { useI18n } from "../../../i18n";
 import { cn } from "../../../utils/cn";
 

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
-import { CloseIcon } from "../../atoms";
+import { CloseIcon } from "@atoms";
 import { useI18n } from "../../../i18n";
 import { cn } from "../../../utils/cn";
 
@@ -26,6 +26,7 @@ export function Modal({
   const titleId = useId();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
+  // eslint-disable-next-line no-restricted-syntax -- manage document keydown, body scroll lock, and focus restoration
   useEffect(() => {
     if (!open) {
       return;

@@ -30,6 +30,7 @@ export function Tooltip({
   const isControlled = controlledOpen !== undefined;
   const isOpen = isControlled ? controlledOpen : hovered || focused || tapped;
 
+  // eslint-disable-next-line no-restricted-syntax -- register document pointerdown/keydown dismissal listeners
   useEffect(() => {
     if (!isOpen || isControlled) {
       return;

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { MetaBalls } from "../../atoms";
+import { MetaBalls } from "@atoms";
 import { cn } from "../../../utils/cn";
 
 export interface StackedWindowProps {

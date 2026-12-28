@@ -30,6 +30,7 @@ export const SelectAutoComplete = memo(
       const selectedRef = useRef<HTMLUListElement | null>(null);
       const inputRef = ref as MutableRefObject<HTMLInputElement>;
 
+      // eslint-disable-next-line no-restricted-syntax -- legacy prop-to-state sync in SelectAutoComplete
       useEffect(() => {
         if (inputProps.disabled) {
           setUserInput("");
@@ -41,6 +42,7 @@ export const SelectAutoComplete = memo(
         selected?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       };
 
+      // eslint-disable-next-line no-restricted-syntax -- sync aria-expanded attribute on forwarded input ref
       useEffect(() => {
         inputRef.current?.setAttribute("aria-expanded", isOpened.toString());
       }, [isOpened]);

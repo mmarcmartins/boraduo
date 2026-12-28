@@ -4,7 +4,7 @@ import {
   CopyIcon,
   GameChip,
   LanguageSwitcher,
-} from "../../atoms";
+} from "@atoms";
 import { useI18n } from "../../../i18n";
 import { cn } from "../../../utils/cn";
 
@@ -35,6 +35,7 @@ export function RoomHUD(props: RoomHUDProps) {
   const timerRef = useRef<number | null>(null);
   const swapsMax = props.swapsMax ?? 10;
 
+  // eslint-disable-next-line no-restricted-syntax -- clear pending copy-feedback timer on unmount
   useEffect(() => {
     return () => {
       if (timerRef.current !== null) {
