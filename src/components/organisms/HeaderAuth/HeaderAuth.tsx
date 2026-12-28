@@ -1,6 +1,9 @@
-import { Avatar, BrandLogo, LanguageSwitcher } from "../../atoms";
+import { Avatar, BrandLogo, LanguageSwitcher } from "@atoms";
 import { useI18n } from "../../../i18n";
 import { cn } from "../../../utils/cn";
+import { formatSavedTime } from "./HeaderAuth.utils";
+
+export { formatSavedTime };
 
 export type HeaderAuthBalance =
   | { status: "active"; tokens: number; savedSeconds?: number }
@@ -20,13 +23,6 @@ export interface HeaderAuthProps {
   onBuyTokens?: () => void;
   onNavigateHome?: () => void;
   className?: string;
-}
-
-export function formatSavedTime(totalSeconds: number): string {
-  const clamped = Math.max(0, Math.floor(totalSeconds));
-  const minutes = Math.floor(clamped / 60);
-  const seconds = clamped % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
 const pillBaseClass =

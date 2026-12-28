@@ -1,5 +1,8 @@
 import { DefaultAvatarIcon } from "../Icons";
 import { cn } from "../../../utils/cn";
+import { deriveAvatarInitials } from "./Avatar.utils";
+
+export { deriveAvatarInitials };
 
 export type AvatarSize = "sm" | "md" | "lg";
 export type AvatarRingTone = "beige" | "blue" | "lime" | "none";
@@ -32,18 +35,6 @@ const RING_CLASSES: Record<AvatarRingTone, string> = {
   lime: "border-lime",
   none: "border-blob",
 };
-
-export function deriveAvatarInitials(nickname: string): string {
-  const cleaned = nickname.trim();
-  if (!cleaned) {
-    return "BD";
-  }
-  const parts = cleaned.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return cleaned.slice(0, 2).toUpperCase();
-}
 
 export function Avatar(props: AvatarProps) {
   const { size = "md", ringTone = "beige", className, label } = props;

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { Button } from "../../atoms";
+import { Button } from "@atoms";
 import { Modal, type ModalProps } from "./Modal";
 
 interface ModalStoryHarnessProps {

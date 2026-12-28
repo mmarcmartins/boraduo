@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Button, GameChip } from "../../atoms";
+import { Button, GameChip } from "@atoms";
 import { StackedWindow } from "./StackedWindow";
 
 function SampleWindowContent() {

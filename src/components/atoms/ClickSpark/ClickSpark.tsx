@@ -39,6 +39,7 @@ export const ClickSpark: FC<ClickSparkProps> = ({
   const sparksRef = useRef<Spark[]>([]);
   const startTimeRef = useRef<number | null>(null);
 
+  // eslint-disable-next-line no-restricted-syntax -- sync canvas size with ResizeObserver
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -88,6 +89,7 @@ export const ClickSpark: FC<ClickSparkProps> = ({
     [easing],
   );
 
+  // eslint-disable-next-line no-restricted-syntax -- drive canvas requestAnimationFrame loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;

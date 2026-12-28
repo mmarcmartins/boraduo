@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
-import { SearchIcon } from "../../atoms/Icons";
+import { SearchIcon } from "@atoms/Icons";
 import {
   DeviceSelectField,
   FieldShell,

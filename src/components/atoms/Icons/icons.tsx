@@ -1,4 +1,5 @@
 import type { SVGProps } from "react";
+import { getA11yProps } from "./icons.utils";
 
 export const ICON_NAMES = [
   "microphone",
@@ -21,13 +22,6 @@ export type IconName = (typeof ICON_NAMES)[number];
 export interface BaseIconProps extends SVGProps<SVGSVGElement> {
   size?: number;
   title?: string;
-}
-
-function getA11yProps(title?: string) {
-  if (title) {
-    return { role: "img" as const, "aria-label": title };
-  }
-  return { "aria-hidden": true as const };
 }
 
 export function MicrophoneIcon({ size = 20, title, ...props }: BaseIconProps) {

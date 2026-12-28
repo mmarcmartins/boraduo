@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CustomSwitch } from "../../atoms";
-import { HomeFormFooter, SelectAutoComplete } from "../../molecules";
+import { CustomSwitch } from "@atoms";
+import { HomeFormFooter, SelectAutoComplete } from "@molecules";
 import availableGames from "../../../../public/availableGames.json";
 import { cn } from "../../../utils/cn";
 

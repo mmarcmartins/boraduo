@@ -8,8 +8,8 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
-import { AlertCircleIcon, SearchIcon } from "../../atoms/Icons";
-import { GameChip } from "../../atoms/GameChip";
+import { AlertCircleIcon, SearchIcon } from "@atoms/Icons";
+import { GameChip } from "@atoms/GameChip";
 import { useI18n } from "../../../i18n";
 import { cn } from "../../../utils/cn";
 

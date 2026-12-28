@@ -150,6 +150,12 @@ Imports flow strictly downward (`atoms` -> `molecules` -> `organisms` -> `templa
 - `pages`: may import any lower layer.
 - `src/**/*.stories.*`: may import any layer without boundary errors.
 
+### Component Path Aliases, Effects & Helpers (ESLint-enforced)
+
+- **Component path aliases:** Always import component layers using `@atoms/*`, `@molecules/*`, `@organisms/*`, `@templates/*`, or `@components/*` (configured in `tsconfig.json` and `.storybook/main.ts`). Relative parent imports into component folders (`../../atoms/*`, `../molecules/*`, etc.) fail `pnpm lint`.
+- **No `useEffect` by default:** `useEffect` is an ESLint error (`no-restricted-syntax`). Derive state during render or handle side effects in event handlers. Only disable with `// eslint-disable-next-line no-restricted-syntax -- <reason>` when syncing with an external system is strictly necessary.
+- **Colocated `*.utils.ts` helpers:** Non-component helper functions (top-level lowercase functions) are forbidden inside `src/components/**/*.tsx` and must live in a colocated `<Component>.utils.ts` file.
+
 ### Enforcement Commands
 
 ```bash

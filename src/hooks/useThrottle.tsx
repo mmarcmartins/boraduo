@@ -8,6 +8,7 @@ export const useThrottle = <T extends (...args: any[]) => void>(
   const lastCallTimeRef = useRef<number | null>(null);
   const delay = propsDelay ?? 2000;
 
+  // eslint-disable-next-line no-restricted-syntax -- keep latest callback ref synced for throttled wrapper
   useEffect(() => {
     callbackRef.current = callback;
   }, [callback]);
