@@ -1,15 +1,16 @@
 import { useRef, useState } from "react";
-import {
-  AlertCircleIcon,
-  Button,
-  MetaBalls,
-  StatusBadge,
-} from "../../atoms";
-import { LoginTipBox } from "../../molecules";
-import { HeaderLoggedOut } from "../HeaderLoggedOut";
-import { useI18n } from "../../../i18n";
-import type { AuthErrorCode, AuthProvider } from "../../../types";
-import { cn } from "../../../utils/cn";
+import { AlertCircleIcon } from "@atoms/Icons";
+import { Button } from "@atoms/Button";
+import { MetaBalls } from "@atoms/MetaBalls";
+import { StatusBadge } from "@atoms/StatusBadge";
+import { LoginTipBox } from "@molecules/LoginTipBox";
+import { HeaderLoggedOut } from "@organisms/HeaderLoggedOut";
+import { useI18n } from "@i18n";
+import type { AuthErrorCode, AuthProvider } from "@/types";
+import { cn } from "@utils/cn";
+import { resolveAuthErrorRetryHref } from "./AuthErrorView.utils";
+
+export { resolveAuthErrorRetryHref };
 
 export interface AuthErrorViewProps {
   provider?: AuthProvider | null;
@@ -17,12 +18,6 @@ export interface AuthErrorViewProps {
   onRetry?: (provider: AuthProvider | null) => void | Promise<void>;
   onBackHome?: () => void;
   className?: string;
-}
-
-export function resolveAuthErrorRetryHref(
-  provider?: AuthProvider | null,
-): string {
-  return provider ? `/api/auth/start?provider=${provider}` : "/";
 }
 
 export function AuthErrorView({

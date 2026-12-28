@@ -1,11 +1,11 @@
 ---
-import { AuthErrorView } from "../../components/organisms/AuthErrorView";
-import Main from "../../layouts/Main.astro";
+import { AuthErrorView } from "@organisms/AuthErrorView";
+import Main from "@layouts/Main.astro";
 import {
   AUTH_LAST_PROVIDER_COOKIE,
   parseAuthErrorParams,
   parseAuthProvider,
-} from "../../utils/auth";
+} from "@utils/auth";
 
 const parsed = parseAuthErrorParams(Astro.url.searchParams);
 const fallbackProvider = parseAuthProvider(
