@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState } from "react";
-import { Button } from "../../atoms/Button";
-import { CopyIcon, SecurityIcon } from "../../atoms/Icons";
-import { MetaBalls } from "../../atoms/MetaBalls";
-import { StatusBadge } from "../../atoms/StatusBadge";
-import { HeaderLoggedOut } from "../HeaderLoggedOut";
-import { useI18n } from "../../../i18n";
-import type { SuspensionInfo } from "../../../types";
-import { formatSuspensionDeadline } from "../../../utils/auth/routing";
-import { cn } from "../../../utils/cn";
+import { useRef, useState } from "react";
+import { Button } from "@atoms/Button";
+import { CopyIcon, SecurityIcon } from "@atoms/Icons";
+import { MetaBalls } from "@atoms/MetaBalls";
+import { StatusBadge } from "@atoms/StatusBadge";
+import { HeaderLoggedOut } from "@organisms/HeaderLoggedOut";
+import { useI18n } from "@i18n";
+import type { SuspensionInfo } from "@/types";
+import { formatSuspensionDeadline } from "@utils/auth/routing";
+import { cn } from "@utils/cn";
+import { copyTextSafely } from "./SuspendedAccountView.utils";
 
 export const DEFAULT_SUPPORT_EMAIL = "suporte@boraduo.com";
 
@@ -18,28 +19,6 @@ export interface SuspendedAccountViewProps {
   onSignOut?: () => void | Promise<void>;
   initialSigningOut?: boolean;
   className?: string;
-}
-
-async function copyTextSafely(text: string): Promise<void> {
-  try {
-    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return;
-    }
-  } catch {}
-
-  if (typeof document === "undefined") return;
-  try {
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.setAttribute("readonly", "");
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    textarea.select();
-    document.execCommand?.("copy");
-    document.body.removeChild(textarea);
-  } catch {}
 }
 
 function CheckIcon() {
@@ -75,14 +54,6 @@ export function SuspendedAccountView({
   const [isSigningOut, setIsSigningOut] = useState(initialSigningOut);
   const copyTimerRef = useRef<number | null>(null);
   const signingOutRef = useRef(initialSigningOut);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
 
   const deadlineText = formatSuspensionDeadline(
     suspension,
