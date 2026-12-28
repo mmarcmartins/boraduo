@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { MetaBalls, OAuthButton, StatusBadge } from "../../atoms";
-import { BenefitList } from "../../molecules";
-import { HeaderLoggedOut } from "../HeaderLoggedOut";
-import { useI18n } from "../../../i18n";
-import type { AuthProvider } from "../../../types";
-import { cn } from "../../../utils/cn";
+import { useRef, useState } from "react";
+import { MetaBalls } from "@atoms/MetaBalls";
+import { OAuthButton } from "@atoms/OAuthButton";
+import { StatusBadge } from "@atoms/StatusBadge";
+import { BenefitList } from "@molecules/BenefitList";
+import { HeaderLoggedOut } from "@organisms/HeaderLoggedOut";
+import { useI18n } from "@i18n";
+import type { AuthProvider } from "@/types";
+import { cn } from "@utils/cn";
 
 export interface LoggedOutHomeProps {
   onOAuthStart?: (provider: AuthProvider) => void | Promise<void>;
@@ -20,32 +22,28 @@ export function LoggedOutHome({
   className,
 }: LoggedOutHomeProps) {
   const { t } = useI18n();
-  const [pendingProvider, setPendingProvider] = useState<AuthProvider | null>(
-    initialPendingProvider,
+  const [clickedProvider, setClickedProvider] = useState<AuthProvider | null>(
+    null,
   );
-  const pendingRef = useRef<AuthProvider | null>(initialPendingProvider);
-
-  useEffect(() => {
-    pendingRef.current = initialPendingProvider;
-    setPendingProvider(initialPendingProvider);
-  }, [initialPendingProvider]);
+  const clickedRef = useRef<AuthProvider | null>(null);
+  const pendingProvider = clickedProvider ?? initialPendingProvider;
 
   const handleOAuthClick = (provider: AuthProvider) => {
-    if (pendingRef.current !== null) return;
-    pendingRef.current = provider;
-    setPendingProvider(provider);
+    if (pendingProvider !== null || clickedRef.current !== null) return;
+    clickedRef.current = provider;
+    setClickedProvider(provider);
 
     try {
       const result = onOAuthStart?.(provider);
       if (result && typeof (result as Promise<void>).then === "function") {
         void (result as Promise<void>).catch(() => {
-          pendingRef.current = null;
-          setPendingProvider(null);
+          clickedRef.current = null;
+          setClickedProvider(null);
         });
       }
     } catch {
-      pendingRef.current = null;
-      setPendingProvider(null);
+      clickedRef.current = null;
+      setClickedProvider(null);
     }
   };
 
