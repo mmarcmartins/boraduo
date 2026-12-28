@@ -7,6 +7,7 @@ import { HeaderLoggedOut } from "@organisms/HeaderLoggedOut";
 import { useI18n } from "@i18n";
 import type { AuthProvider } from "@/types";
 import { cn } from "@utils/cn";
+import { navigateToOAuthStart } from "./LoggedOutHome.utils";
 
 export interface LoggedOutHomeProps {
   onOAuthStart?: (provider: AuthProvider) => void | Promise<void>;
@@ -34,7 +35,8 @@ export function LoggedOutHome({
     setClickedProvider(provider);
 
     try {
-      const result = onOAuthStart?.(provider);
+      const start = onOAuthStart ?? navigateToOAuthStart;
+      const result = start(provider);
       if (result && typeof (result as Promise<void>).then === "function") {
         void (result as Promise<void>).catch(() => {
           clickedRef.current = null;

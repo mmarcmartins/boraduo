@@ -1,4 +1,4 @@
-import { BrandLogo, Button, LanguageSwitcher } from "../../atoms";
+import { BrandLogo, Button, LanguageSwitcher } from "@atoms";
 import { useI18n } from "../../../i18n";
 import { cn } from "../../../utils/cn";
 
