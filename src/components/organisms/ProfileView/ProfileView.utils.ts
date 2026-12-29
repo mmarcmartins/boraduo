@@ -24,8 +24,6 @@ export function buildProfileDefaultValues(
     avatarKey: user.avatarKey ?? "initials",
     nickname: user.name ?? "",
     age: user.age !== undefined ? String(user.age) : "",
-    discord: user.discord ?? "",
-    steam: user.steam ?? "",
     audioInputId:
       user.audioPreferences?.inputDeviceId ??
       storedAudio?.inputDeviceId ??
@@ -52,8 +50,6 @@ export function toProfileUpdatePayload(
     avatarKey: data.avatarKey,
     nickname: data.nickname,
     age: data.age,
-    ...(data.discord ? { discord: data.discord } : {}),
-    ...(data.steam ? { steam: data.steam } : {}),
     ...(Object.keys(audioPreferences).length > 0 ? { audioPreferences } : {}),
   };
 }

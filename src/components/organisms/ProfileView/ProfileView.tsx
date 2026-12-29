@@ -337,14 +337,6 @@ export function ProfileView({
                     errors.age?.message,
                     t.onboarding.errors,
                   ),
-                  discord: resolveProfileFieldError(
-                    errors.discord?.message,
-                    t.onboarding.errors,
-                  ),
-                  steam: resolveProfileFieldError(
-                    errors.steam?.message,
-                    t.onboarding.errors,
-                  ),
                 }}
                 disabled={isSaving}
               />

@@ -54,8 +54,6 @@ function createMockSaveProfile(baseUser: AuthUser) {
     name: payload.nickname,
     avatarKey: payload.avatarKey,
     age: payload.age,
-    discord: payload.discord,
-    steam: payload.steam,
     audioPreferences: payload.audioPreferences,
   }));
 }
@@ -145,8 +143,6 @@ export const Desktop: Story = {
         avatarKey: "neutral_01",
         nickname: "DuoMaster",
         age: 24,
-        discord: "feaven_gg",
-        steam: "feaven_steam",
       }),
     );
 

@@ -1,5 +1,4 @@
 import { Controller, type Control } from "react-hook-form";
-import { SecurityIcon } from "@atoms/Icons";
 import { NumberField, TextField } from "@molecules/FormFields";
 import { useI18n } from "@i18n";
 import { cn } from "@utils/cn";
@@ -13,8 +12,6 @@ import type { ProfileFormInput } from "@utils/profile";
 export interface ProfilePlayerDataErrors {
   nickname?: string;
   age?: string;
-  discord?: string;
-  steam?: string;
 }
 
 export interface ProfilePlayerDataCardProps {
@@ -91,62 +88,6 @@ export function ProfilePlayerDataCard({
             />
           )}
         />
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2">
-        <Controller
-          name="discord"
-          control={control}
-          render={({ field }) => (
-            <TextField
-              id="profile-discord"
-              name={field.name}
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              label={t.onboarding.discordLabel}
-              placeholder={t.onboarding.discordPlaceholder}
-              hint={t.onboarding.discordHint}
-              autoComplete="off"
-              disabled={disabled}
-              error={errors?.discord}
-            />
-          )}
-        />
-
-        <Controller
-          name="steam"
-          control={control}
-          render={({ field }) => (
-            <TextField
-              id="profile-steam"
-              name={field.name}
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              label={t.onboarding.steamLabel}
-              placeholder={t.onboarding.steamPlaceholder}
-              hint={t.onboarding.steamHint}
-              autoComplete="off"
-              disabled={disabled}
-              error={errors?.steam}
-            />
-          )}
-        />
-      </div>
-
-      <div
-        role="note"
-        className="flex items-center gap-3 rounded-lg border border-blob bg-bg px-4 py-3 text-muted-light"
-      >
-        <SecurityIcon
-          size={18}
-          className="shrink-0 text-beige"
-          title={t.icons.security}
-        />
-        <p className="m-0 font-sans text-xs leading-relaxed text-muted-light tablet:text-[13px]">
-          {t.profile.contactsPrivacyNote}
-        </p>
       </div>
     </section>
   );
