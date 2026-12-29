@@ -65,3 +65,21 @@ export {
   updateProfileRequest,
 } from "./ProfileView";
 export type { ProfileFormOutput, ProfileViewProps } from "./ProfileView";
+
+export { MicrophoneModal } from "./MicrophoneModal";
+export type { MicrophoneModalProps } from "./MicrophoneModal";
+
+export {
+  LoggedInHome,
+  HomeRequestError,
+  formatHomeGreeting,
+  formatSavedTimeHint,
+  isInvalidRoomError,
+  isRateLimitError,
+  joinQueueRequest,
+  reconnectRoomRequest,
+  resolveInitialSelectedGames,
+  toHomeHeaderBalance,
+  toHomeHeaderUser,
+} from "./LoggedInHome";
+export type { LoggedInHomeProps, PendingHomeAction } from "./LoggedInHome";
