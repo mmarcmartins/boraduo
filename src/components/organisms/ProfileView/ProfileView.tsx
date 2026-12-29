@@ -228,9 +228,9 @@ export function ProfileView({
   };
 
   const pendingUnlinkLabel =
-    pendingUnlinkProvider === "google"
-      ? t.profile.googleLabel
-      : t.profile.discordLabel;
+    pendingUnlinkProvider === "discord"
+      ? t.profile.discordLabel
+      : t.profile.steamProviderLabel;
 
   return (
     <div

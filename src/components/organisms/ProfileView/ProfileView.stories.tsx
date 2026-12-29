@@ -14,15 +14,15 @@ const TWO_PROVIDERS_USER: AuthUser = {
   steam: "feaven_steam",
   linkedAccounts: [
     {
-      provider: "google",
+      provider: "discord",
       connected: true,
-      identifier: "feaven@gmail.com",
+      identifier: "@feaven_gg",
       isPrimary: true,
     },
     {
-      provider: "discord",
+      provider: "steam",
       connected: true,
-      identifier: "feaven_gg",
+      identifier: "feaven_steam",
       isPrimary: false,
     },
   ],
@@ -36,13 +36,13 @@ const SINGLE_PROVIDER_USER: AuthUser = {
   ...TWO_PROVIDERS_USER,
   linkedAccounts: [
     {
-      provider: "google",
+      provider: "discord",
       connected: true,
-      identifier: "feaven@gmail.com",
+      identifier: "@feaven_gg",
       isPrimary: true,
     },
     {
-      provider: "discord",
+      provider: "steam",
       connected: false,
     },
   ],
@@ -69,7 +69,7 @@ function createMockLinkProvider(baseUser: AuthUser) {
             ...account,
             connected: true,
             identifier:
-              provider === "google" ? "feaven@gmail.com" : "feaven_gg",
+              provider === "discord" ? "@feaven_gg" : "feaven_steam",
           }
         : account,
     ),

@@ -64,11 +64,11 @@ export function ProfileLinkedAccountsCard({
 
         <div className="flex flex-col gap-3">
           {normalizedAccounts.map((account) => {
-            const isGoogle = account.provider === "google";
-            const providerName = isGoogle
-              ? t.profile.googleLabel
-              : t.profile.discordLabel;
-            const providerBadge = isGoogle ? "G" : "D";
+            const isDiscord = account.provider === "discord";
+            const providerName = isDiscord
+              ? t.profile.discordLabel
+              : t.profile.steamProviderLabel;
+            const providerBadge = isDiscord ? "D" : "S";
             const canUnlink = canUnlinkProvider(
               normalizedAccounts,
               account.provider,
