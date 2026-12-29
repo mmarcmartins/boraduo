@@ -34,7 +34,7 @@ export const en: TranslationDictionary = {
     disabled: "Disabled",
     ghost: "Ghost",
     loading: "Loading...",
-    signInGoogle: "Sign in with Google",
+    signInSteam: "Sign in with Steam",
     signInDiscord: "Sign in with Discord",
   },
   room: {
@@ -124,7 +124,7 @@ export const en: TranslationDictionary = {
     sessionExpired: {
       title: "Your session expired",
       description:
-        "Sign in again with Google or Discord to continue. Your tokens remain safe.",
+        "Sign in again with Discord or Steam to continue. Your tokens remain safe.",
       action: "Sign in again",
     },
   },
@@ -150,7 +150,7 @@ export const en: TranslationDictionary = {
         description: "Both liked it? Discord and Steam unlock for you two.",
       },
     },
-    oauthPrompt: "Sign in with Google or Discord to get started.",
+    oauthPrompt: "Sign in with Discord or Steam to get started.",
     oauthGroupLabel: "Sign-in options",
     footerPrivacy: "Nothing is recorded.",
     footerTerms: "Terms of use",
@@ -160,7 +160,7 @@ export const en: TranslationDictionary = {
     iconLabel: "Error",
     title: "We couldn't sign you in",
     description:
-      "Signing in with Google/Discord was cancelled or failed. Try again or use another account.",
+      "Signing in with Discord/Steam was cancelled or failed. Try again or use another account.",
     tipLabel: "Tip",
     tip: "Make sure the sign-in window wasn't closed before finishing.",
     retry: "Try again",
@@ -236,8 +236,8 @@ export const en: TranslationDictionary = {
     contactsPrivacyNote:
       "Your contacts stay hidden until you both like each other in the room.",
     linkedAccountsTitle: "Linked accounts",
-    googleLabel: "Google",
     discordLabel: "Discord",
+    steamProviderLabel: "Steam",
     primaryAccountBadge: "Primary account",
     connectedBadge: "Connected",
     notConnectedLabel: "Not connected",

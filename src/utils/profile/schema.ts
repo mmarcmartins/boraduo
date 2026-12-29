@@ -96,7 +96,7 @@ export function normalizeLinkedAccounts(
   for (const account of accounts ?? []) {
     byProvider.set(account.provider, account);
   }
-  return (["google", "discord"] as const).map(
+  return (["discord", "steam"] as const).map(
     (provider) =>
       byProvider.get(provider) ?? {
         provider,

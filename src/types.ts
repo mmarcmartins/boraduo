@@ -1,4 +1,4 @@
-export type AuthProvider = "google" | "discord";
+export type AuthProvider = "discord" | "steam";
 
 export type AvatarKey = "initials" | "neutral_01";
 

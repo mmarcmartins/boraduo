@@ -59,29 +59,29 @@ describe("linked provider invariants", () => {
   it("normalizes missing providers to disconnected entries", () => {
     assert.deepEqual(
       normalizeLinkedAccounts([
-        { provider: "google", connected: true, identifier: "a@b.com", isPrimary: true },
+        { provider: "discord", connected: true, identifier: "@feaven", isPrimary: true },
       ]),
       [
-        { provider: "google", connected: true, identifier: "a@b.com", isPrimary: true },
-        { provider: "discord", connected: false },
+        { provider: "discord", connected: true, identifier: "@feaven", isPrimary: true },
+        { provider: "steam", connected: false },
       ],
     );
   });
 
   it("prevents unlinking the last connected provider", () => {
     const bothConnected = [
-      { provider: "google" as const, connected: true, isPrimary: true },
-      { provider: "discord" as const, connected: true },
+      { provider: "discord" as const, connected: true, isPrimary: true },
+      { provider: "steam" as const, connected: true },
     ];
+    assert.equal(canUnlinkProvider(bothConnected, "steam"), true);
     assert.equal(canUnlinkProvider(bothConnected, "discord"), true);
-    assert.equal(canUnlinkProvider(bothConnected, "google"), true);
 
-    const onlyGoogle = [
-      { provider: "google" as const, connected: true, isPrimary: true },
-      { provider: "discord" as const, connected: false },
+    const onlyDiscord = [
+      { provider: "discord" as const, connected: true, isPrimary: true },
+      { provider: "steam" as const, connected: false },
     ];
-    assert.equal(canUnlinkProvider(onlyGoogle, "google"), false);
-    assert.equal(canUnlinkProvider(onlyGoogle, "discord"), false);
+    assert.equal(canUnlinkProvider(onlyDiscord, "discord"), false);
+    assert.equal(canUnlinkProvider(onlyDiscord, "steam"), false);
   });
 });
 

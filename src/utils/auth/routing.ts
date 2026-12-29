@@ -9,7 +9,7 @@ import type {
 
 export type AuthRoute = "/" | "/onboarding" | "/suspended" | "/auth/error";
 
-const PROVIDERS: Record<AuthProvider, true> = { google: true, discord: true };
+const PROVIDERS: Record<AuthProvider, true> = { discord: true, steam: true };
 
 const ERROR_CODES: Record<AuthErrorCode, true> = {
   cancelled: true,

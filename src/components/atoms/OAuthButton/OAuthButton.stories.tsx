@@ -7,7 +7,7 @@ const meta: Meta<typeof OAuthButton> = {
   component: OAuthButton,
   tags: ["autodocs"],
   args: {
-    provider: "google",
+    provider: "discord",
     loading: false,
     disabled: false,
     fullWidth: false,
@@ -16,7 +16,7 @@ const meta: Meta<typeof OAuthButton> = {
   argTypes: {
     provider: {
       control: "inline-radio",
-      options: ["google", "discord"],
+      options: ["discord", "steam"],
     },
     loading: {
       control: "boolean",
@@ -33,9 +33,9 @@ const meta: Meta<typeof OAuthButton> = {
 export default meta;
 type Story = StoryObj<typeof OAuthButton>;
 
-export const Google: Story = {
+export const Steam: Story = {
   args: {
-    provider: "google",
+    provider: "steam",
   },
 };
 
@@ -48,8 +48,8 @@ export const Discord: Story = {
 export const Loading: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-center gap-4">
-      <OAuthButton {...args} provider="google" loading />
       <OAuthButton {...args} provider="discord" loading />
+      <OAuthButton {...args} provider="steam" loading />
     </div>
   ),
 };
@@ -57,8 +57,8 @@ export const Loading: Story = {
 export const Disabled: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-center gap-4">
-      <OAuthButton {...args} provider="google" disabled />
       <OAuthButton {...args} provider="discord" disabled />
+      <OAuthButton {...args} provider="steam" disabled />
     </div>
   ),
 };
@@ -66,8 +66,8 @@ export const Disabled: Story = {
 export const FullWidth: Story = {
   render: (args) => (
     <div className="flex max-w-[320px] flex-col gap-3">
-      <OAuthButton {...args} provider="google" fullWidth />
       <OAuthButton {...args} provider="discord" fullWidth />
+      <OAuthButton {...args} provider="steam" fullWidth />
     </div>
   ),
 };

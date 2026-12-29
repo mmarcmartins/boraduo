@@ -1,9 +1,9 @@
 import type { ButtonHTMLAttributes, MouseEvent, ReactNode } from "react";
-import { DiscordIcon, GoogleIcon, SpinnerIcon } from "../Icons";
+import { DiscordIcon, SpinnerIcon, SteamIcon } from "../Icons";
 import { useI18n } from "../../../i18n";
 import { cn } from "../../../utils/cn";
 
-export type OAuthProvider = "google" | "discord";
+export type OAuthProvider = "discord" | "steam";
 
 export interface OAuthButtonProps
   extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
@@ -20,7 +20,7 @@ const DISABLED_CLASSES =
   "bg-surface-alt text-muted border-blob shadow-none opacity-55 cursor-not-allowed transform-none";
 
 const PROVIDER_CLASSES: Record<OAuthProvider, string> = {
-  google:
+  steam:
     "bg-button-bg text-white border-black shadow-offset-pink hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_var(--color-pink)] active:translate-x-[4px] active:translate-y-[4px] active:shadow-[0_0_0_0_var(--color-pink)]",
   discord:
     "bg-surface text-white border-[1.5px] border-blue shadow-offset-blue hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_var(--color-blue)] active:translate-x-[4px] active:translate-y-[4px] active:shadow-[0_0_0_0_var(--color-blue)]",
@@ -41,7 +41,7 @@ export function OAuthButton({
   const isDisabled = disabled || loading;
 
   const defaultLabel =
-    provider === "google" ? t.buttons.signInGoogle : t.buttons.signInDiscord;
+    provider === "steam" ? t.buttons.signInSteam : t.buttons.signInDiscord;
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     if (isDisabled) {
@@ -71,8 +71,8 @@ export function OAuthButton({
           <span className="inline-flex animate-bd-spin">
             <SpinnerIcon size={18} />
           </span>
-        ) : provider === "google" ? (
-          <GoogleIcon size={24} />
+        ) : provider === "steam" ? (
+          <SteamIcon size={24} />
         ) : (
           <DiscordIcon size={24} />
         )}

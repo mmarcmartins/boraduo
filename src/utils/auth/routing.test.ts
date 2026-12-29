@@ -158,12 +158,13 @@ describe("resolveRouteGuardRedirect", () => {
 });
 
 describe("parseAuthProvider", () => {
-  it("accepts google and discord and rejects everything else", () => {
-    assert.equal(parseAuthProvider("google"), "google");
+  it("accepts discord and steam and rejects google and everything else", () => {
     assert.equal(parseAuthProvider("discord"), "discord");
+    assert.equal(parseAuthProvider("steam"), "steam");
     for (const invalid of [
+      "google",
       "github",
-      "GOOGLE",
+      "STEAM",
       "",
       "toString",
       "constructor",
@@ -187,9 +188,9 @@ describe("parseAuthErrorParams", () => {
   it("maps standard OAuth error codes when reason is absent", () => {
     assert.deepEqual(
       parseAuthErrorParams(
-        new URLSearchParams("provider=google&error=access_denied"),
+        new URLSearchParams("provider=steam&error=access_denied"),
       ),
-      { provider: "google", reason: "cancelled" },
+      { provider: "steam", reason: "cancelled" },
     );
     assert.deepEqual(
       parseAuthErrorParams(
@@ -347,9 +348,9 @@ describe("readAuthClientConfig and dev adapter", () => {
     const client = createAuthClient({ adapter: "dev" });
     const callback = new URL("http://localhost:4401/api/auth/callback");
 
-    const cancelUrl = client.authorizeUrl("google", callback, "cancelled");
+    const cancelUrl = client.authorizeUrl("steam", callback, "cancelled");
     assert.deepEqual(parseAuthErrorParams(cancelUrl.searchParams), {
-      provider: "google",
+      provider: "steam",
       reason: "cancelled",
     });
 
@@ -460,24 +461,24 @@ describe("readAuthClientConfig and dev adapter", () => {
     assert.equal(updated.user.avatarKey, "neutral_01");
     assert.equal(updated.user.age, 26);
 
-    const afterUnlink = await client.unlinkProvider("dev:active", "discord");
+    const afterUnlink = await client.unlinkProvider("dev:active", "steam");
     assert.equal(
-      afterUnlink.user.linkedAccounts?.find((a) => a.provider === "discord")
+      afterUnlink.user.linkedAccounts?.find((a) => a.provider === "steam")
         ?.connected,
       false,
     );
 
     let unlinkError: unknown = null;
     try {
-      await client.unlinkProvider("dev:active", "google");
+      await client.unlinkProvider("dev:active", "discord");
     } catch (error) {
       unlinkError = error;
     }
     assert.equal(unlinkError instanceof CannotUnlinkLastProviderError, true);
 
-    const afterRelink = await client.linkProvider("dev:active", "discord");
+    const afterRelink = await client.linkProvider("dev:active", "steam");
     assert.equal(
-      afterRelink.user.linkedAccounts?.find((a) => a.provider === "discord")
+      afterRelink.user.linkedAccounts?.find((a) => a.provider === "steam")
         ?.connected,
       true,
     );

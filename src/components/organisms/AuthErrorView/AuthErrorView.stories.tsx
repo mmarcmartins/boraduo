@@ -18,7 +18,7 @@ const meta = {
   argTypes: {
     provider: {
       control: "inline-radio",
-      options: [null, "google", "discord"],
+      options: [null, "discord", "steam"],
     },
     reason: {
       control: "select",
@@ -42,7 +42,7 @@ export const Desktop: Story = {
 
 export const Mobile: Story = {
   args: {
-    provider: "google",
+    provider: "steam",
     reason: "provider_error",
   },
   globals: {

@@ -343,7 +343,7 @@ describe("handleAuthStart", () => {
     const cookies = new MemoryCookies();
     const response = handleAuthStart({
       url: new URL(
-        "http://localhost:4402/api/auth/start?provider=google&outcome=cancelled",
+        "http://localhost:4402/api/auth/start?provider=steam&outcome=cancelled",
       ),
       cookies,
       env: DEV_ENV,
@@ -352,11 +352,11 @@ describe("handleAuthStart", () => {
     assert.equal(response.status, 302);
     assert.equal(
       response.headers.get("location"),
-      "http://localhost:4402/api/auth/callback?provider=google&error=access_denied",
+      "http://localhost:4402/api/auth/callback?provider=steam&error=access_denied",
     );
     const cookie = cookies.sets.get(AUTH_LAST_PROVIDER_COOKIE);
     assert.ok(cookie);
-    assert.equal(cookie.value, "google");
+    assert.equal(cookie.value, "steam");
     assert.equal(cookie.options?.httpOnly, true);
     assert.equal(cookie.options?.sameSite, "lax");
     assert.equal(cookie.options?.path, "/");
@@ -401,19 +401,19 @@ describe("handleAuthCallback", () => {
 
   it("redirects to /auth/error when code is missing or exchange fails", async () => {
     const missingCode = await handleAuthCallback({
-      url: new URL("http://localhost:4402/api/auth/callback?provider=google"),
+      url: new URL("http://localhost:4402/api/auth/callback?provider=steam"),
       cookies: new MemoryCookies(),
       env: DEV_ENV,
     });
     assert.equal(missingCode.status, 302);
     assert.equal(
       missingCode.headers.get("location"),
-      "/auth/error?provider=google&reason=provider_error",
+      "/auth/error?provider=steam&reason=provider_error",
     );
 
     const badCode = await handleAuthCallback({
       url: new URL(
-        "http://localhost:4402/api/auth/callback?provider=google&code=bad",
+        "http://localhost:4402/api/auth/callback?provider=steam&code=bad",
       ),
       cookies: new MemoryCookies(),
       env: DEV_ENV,
@@ -421,7 +421,7 @@ describe("handleAuthCallback", () => {
     assert.equal(badCode.status, 302);
     assert.equal(
       badCode.headers.get("location"),
-      "/auth/error?provider=google&reason=server_error",
+      "/auth/error?provider=steam&reason=server_error",
     );
   });
 
@@ -435,11 +435,11 @@ describe("handleAuthCallback", () => {
 
     for (const [code, expectedDestination] of cases) {
       const cookies = new MemoryCookies({
-        [AUTH_LAST_PROVIDER_COOKIE]: "google",
+        [AUTH_LAST_PROVIDER_COOKIE]: "steam",
       });
       const response = await handleAuthCallback({
         url: new URL(
-          `http://localhost:4402/api/auth/callback?provider=google&code=${encodeURIComponent(code)}`,
+          `http://localhost:4402/api/auth/callback?provider=steam&code=${encodeURIComponent(code)}`,
         ),
         cookies,
         env: DEV_ENV,
@@ -466,7 +466,7 @@ describe("handleAuthLogout", () => {
     let loggedOutToken: string | null = null;
     const cookies = new MemoryCookies({
       [AUTH_SESSION_COOKIE]: "token-123",
-      [AUTH_LAST_PROVIDER_COOKIE]: "google",
+      [AUTH_LAST_PROVIDER_COOKIE]: "steam",
     });
     const client: AuthClient = {
       ...createAuthClient({ adapter: "dev" }),

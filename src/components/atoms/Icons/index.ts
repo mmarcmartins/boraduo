@@ -7,7 +7,7 @@ export {
   DefaultAvatarIcon,
   DevicesIcon,
   DiscordIcon,
-  GoogleIcon,
+  SteamIcon,
   HeartIcon,
   ICON_NAMES,
   Icon,

@@ -32,7 +32,7 @@ export const ptBR = {
     disabled: "Disabled",
     ghost: "Ghost",
     loading: "Carregando...",
-    signInGoogle: "Entrar com Google",
+    signInSteam: "Entrar com Steam",
     signInDiscord: "Entrar com Discord",
   },
   room: {
@@ -122,7 +122,7 @@ export const ptBR = {
     sessionExpired: {
       title: "Sua sessão expirou",
       description:
-        "Entre novamente com Google ou Discord para continuar. Seus tokens continuam salvos.",
+        "Entre novamente com Discord ou Steam para continuar. Seus tokens continuam salvos.",
       action: "Entrar novamente",
     },
   },
@@ -148,7 +148,7 @@ export const ptBR = {
         description: "Os dois curtiram? Discord e Steam liberam pra vocês.",
       },
     },
-    oauthPrompt: "Entre com Google ou Discord para começar.",
+    oauthPrompt: "Entre com Discord ou Steam para começar.",
     oauthGroupLabel: "Opções de login",
     footerPrivacy: "Nada é gravado.",
     footerTerms: "Termos de uso",
@@ -158,7 +158,7 @@ export const ptBR = {
     iconLabel: "Erro",
     title: "Não conseguimos entrar na sua conta",
     description:
-      "O login com Google/Discord foi cancelado ou falhou. Tente de novo ou use outra conta.",
+      "O login com Discord/Steam foi cancelado ou falhou. Tente de novo ou use outra conta.",
     tipLabel: "Dica",
     tip: "Confira se a janela de login não foi fechada antes de concluir.",
     retry: "Tentar novamente",
@@ -235,8 +235,8 @@ export const ptBR = {
     contactsPrivacyNote:
       "Seus contatos ficam ocultos até vocês dois curtirem na sala.",
     linkedAccountsTitle: "Contas vinculadas",
-    googleLabel: "Google",
     discordLabel: "Discord",
+    steamProviderLabel: "Steam",
     primaryAccountBadge: "Conta principal",
     connectedBadge: "Conectado",
     notConnectedLabel: "Não conectado",

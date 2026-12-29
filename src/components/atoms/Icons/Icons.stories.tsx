@@ -4,7 +4,7 @@ import {
   CloseIcon,
   DefaultAvatarIcon,
   DiscordIcon,
-  GoogleIcon,
+  SteamIcon,
   ICON_NAMES,
   Icon,
   SignalBarsIcon,
@@ -99,8 +99,8 @@ export const AuxiliaryIcons: Story = {
         node: <DiscordIcon size={size} />,
       },
       {
-        label: "GoogleIcon",
-        node: <GoogleIcon size={size} />,
+        label: "SteamIcon",
+        node: <SteamIcon size={size} />,
       },
       {
         label: "SignalBarsIcon (1)",
@@ -196,9 +196,9 @@ export const CompleteCatalog: Story = {
           </div>
           <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-blob bg-surface p-4">
             <span style={{ color }}>
-              <GoogleIcon size={size} />
+              <SteamIcon size={size} />
             </span>
-            <span className="font-ui text-xs text-muted">GoogleIcon</span>
+            <span className="font-ui text-xs text-muted">SteamIcon</span>
           </div>
           {([1, 2, 3] as const).map((bars) => (
             <div

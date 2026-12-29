@@ -71,15 +71,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const DEV_USER: AuthUser = { id: "dev-user", name: "Dev Duo" };
 const DEV_DEFAULT_LINKED_ACCOUNTS: LinkedProviderAccount[] = [
   {
-    provider: "google",
-    connected: true,
-    identifier: "dev@boraduo.com",
-    isPrimary: true,
-  },
-  {
     provider: "discord",
     connected: true,
     identifier: "@dev_duo",
+    isPrimary: true,
+  },
+  {
+    provider: "steam",
+    connected: true,
+    identifier: "dev_duo_steam",
   },
 ];
 const DEV_ACTIVE_USER: AuthUser = {
@@ -139,7 +139,7 @@ function parseAvatarKey(value: unknown): AvatarKey | undefined {
 }
 
 function parseProvider(value: unknown): AuthProvider | undefined {
-  return value === "google" || value === "discord" ? value : undefined;
+  return value === "discord" || value === "steam" ? value : undefined;
 }
 
 function parseUser(value: unknown): AuthUser | null {
@@ -432,7 +432,7 @@ const devClient: AuthClient = {
             connected: true,
             identifier:
               account.identifier ??
-              (provider === "google" ? "dev@boraduo.com" : "@dev_duo"),
+              (provider === "discord" ? "@dev_duo" : "dev_duo_steam"),
           }
         : account,
     );
