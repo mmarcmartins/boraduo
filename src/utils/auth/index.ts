@@ -30,11 +30,15 @@ export type {
 export {
   AUTH_LAST_PROVIDER_COOKIE,
   AUTH_SESSION_COOKIE,
+  handleAccountDelete,
   handleAuthCallback,
   handleAuthLogout,
   handleAuthStart,
   handleDevSession,
   handleOnboardingSubmit,
+  handleProfileProviderLink,
+  handleProfileProviderUnlink,
+  handleProfileUpdate,
   handleSessionMiddleware,
   resolveRequestSession,
 } from "./server";
