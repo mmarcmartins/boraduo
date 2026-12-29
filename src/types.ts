@@ -92,4 +92,112 @@ export interface RoomReconnectResult {
   roomUrl: string;
 }
 
+export type RoomPhase =
+  | "searching"
+  | "active"
+  | "partner_rotated"
+  | "partner_disconnected"
+  | "reconnecting"
+  | "offline"
+  | "ended";
+
+export type RoomMatchStatus = "idle" | "liked" | "matched";
+
+export type RoomAudioQuality = "good" | "unstable";
+
+export interface RoomMatchContacts {
+  discord?: string;
+  steam?: string;
+}
+
+export interface RoomPartner {
+  id: string;
+  nickname: string;
+  avatarKey: AvatarKey;
+  cameraEnabled: boolean;
+  speaking: boolean;
+  contacts?: RoomMatchContacts;
+}
+
+export interface RoomSessionState {
+  phase: RoomPhase;
+  roomCode: string | null;
+  selectedGames: GameItem[];
+  sharedGames: GameItem[];
+  remainingSeconds: number;
+  timerRunning: boolean;
+  webrtcConnected: boolean;
+  waitSeconds: number;
+  expandSuggestionVisible: boolean;
+  swapsRemaining: number;
+  swapsMax: number;
+  matchStatus: RoomMatchStatus;
+  tokenConsumed: boolean;
+  matchedContacts: RoomMatchContacts | null;
+  partner: RoomPartner | null;
+  reconnectAttempt: number;
+  maxReconnectAttempts: number;
+  audioQuality: RoomAudioQuality;
+  muted: boolean;
+  cameraEnabled: boolean;
+  isMinor: boolean;
+}
+
+export type RoomClientEvent =
+  | { type: "queue:join"; gameIds: string[] }
+  | { type: "queue:cancel" }
+  | { type: "room:reconnect"; roomCode: string }
+  | { type: "call:ready" }
+  | { type: "match:interest" }
+  | { type: "room:spin" }
+  | { type: "room:leave" }
+  | { type: "camera:toggle"; enabled: boolean }
+  | { type: "connection:retry" };
+
+export type RoomServerEvent =
+  | { type: "queue:tick"; waitSeconds: number }
+  | { type: "queue:expand_suggestion" }
+  | {
+      type: "match:found";
+      roomCode: string;
+      partner: RoomPartner;
+      sharedGames: GameItem[];
+    }
+  | { type: "call:started"; remainingSeconds: number }
+  | { type: "call:timer_sync"; remainingSeconds: number }
+  | { type: "match:liked_ack" }
+  | { type: "match:mutual"; contacts: RoomMatchContacts }
+  | {
+      type: "room:rotated";
+      reason: "self_spin" | "partner_spin";
+      swapsRemaining: number;
+      roomCode?: string | null;
+    }
+  | { type: "room:partner_disconnected" }
+  | { type: "room:partner_reconnected" }
+  | { type: "room:partner_camera"; enabled: boolean }
+  | { type: "connection:lost"; attempt?: number }
+  | { type: "connection:attempt"; attempt: number }
+  | { type: "connection:offline" }
+  | { type: "connection:restored"; phase?: "searching" | "active" }
+  | { type: "audio:quality"; quality: RoomAudioQuality }
+  | { type: "call:ended"; reason: "timeout" | "left" | "cancelled" };
+
+export interface RoomTransport {
+  connect(onEvent: (event: RoomServerEvent) => void): () => void;
+  send(event: RoomClientEvent): Promise<void>;
+}
+
+export interface RoomDeviceOption {
+  id: string;
+  label: string;
+}
+
+export interface RoomDeviceSnapshot {
+  audioInputs: RoomDeviceOption[];
+  audioOutputs: RoomDeviceOption[];
+  videoInputs: RoomDeviceOption[];
+  supportsOutputSelection: boolean;
+}
+
 export type AuthStatus = AuthSession["status"];

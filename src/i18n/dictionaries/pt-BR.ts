@@ -65,6 +65,71 @@ export const ptBR = {
       cancelSearch: "Cancelar busca",
       leave: "Sair",
     },
+    stage: {
+      youSuffix: "(Você)",
+      micReady: "Microfone pronto",
+      micMuted: "Microfone mutado",
+      testAudioCameraHint:
+        "Você já pode testar seu áudio ou câmera enquanto espera.",
+      testAudioOnlyHint: "Você já pode testar seu áudio enquanto espera.",
+      voiceOnlyBadge: "Só voz",
+      voiceOnlyHint: "Opcional. Continue só na voz se preferir.",
+      enableCamera: "Ligar câmera",
+      disableCamera: "Desligar câmera",
+      cameraOnBadge: "Câmera ligada",
+      cameraPreviewLabel: "Prévia da sua câmera",
+      partnerVideoLabel: "Vídeo do parceiro",
+      reportBlockAction: "Denunciar / Bloquear",
+      searchingWaitPrefix: "Tempo de espera:",
+      searchingTitle: "Procurando seu duo...",
+      searchingSubtitle: "Relaxa, seu tempo ainda não está contando.",
+      chosenGamesLabel: "Jogos escolhidos",
+      instantConnectNote:
+        "Ao encontrar alguém, vocês conectam na hora nesta mesma sala.",
+      expandQueueBanner:
+        "A fila está um pouco calma — Volte e escolha mais jogos para encontrar mais rápido.",
+      expandQueueAction: "Voltar e escolher jogos",
+      cancelNoCostFooter: "Cancelar a busca não gasta tokens nem tempo.",
+      likeNoteBefore:
+        "Curtir usa seu token nesta chamada • Match libera os contatos",
+      likeNoteAfter:
+        "Tempo restante válido só nesta chamada. Ao sair, este token encerra.",
+      matchBannerTitle: "Deu Match! — Vocês dois se curtiram",
+      matchBannerWarning: "Anote agora: somem ao sair da sala.",
+      matchDiscordLabel: "Discord:",
+      matchSteamLabel: "Steam:",
+      copyContactAria: "Copiar contato",
+      partnerRotatedChip: "Troca grátis",
+      partnerRotatedTitle: "Seu duo trocou de sala",
+      partnerRotatedBody: "Estamos buscando outro pra você sem custo.",
+      partnerDisconnectedTitle: "Seu duo caiu da chamada",
+      partnerDisconnectedBody:
+        "Seu tempo continua correndo. Passe o código {code} para ele voltar.",
+      copyCodeAction: "Copiar código",
+      reconnectingTitle: "Você perdeu a conexão",
+      reconnectingBody:
+        "Sua internet oscilou. Estamos tentando reconectar automaticamente — seu tempo está pausado.",
+      reconnectingMeta:
+        "Tempo pausado em {time} • Tentativa {attempt} de {max}",
+      tryNowAction: "Tentar agora",
+      leaveRoomAction: "Sair da sala",
+      offlineTitle: "Não conseguimos reconectar",
+      offlineBody:
+        "Parece que você ficou offline. Seu tempo restante foi pausado e continua salvo.",
+      offlineReturnPrompt:
+        "Quer voltar para a mesma sala quando a internet voltar?",
+      tryAgainAction: "Tentar novamente",
+      backHomeAction: "Voltar ao início",
+      devicesTitle: "Áudio e vídeo",
+      devicesMicLabel: "Microfone",
+      devicesOutputLabel: "Saída de áudio",
+      devicesCameraLabel: "Câmera",
+      devicesDoneAction: "Pronto",
+      devicesSystemDefault: "Padrão do sistema",
+      devicesCameraUnavailable: "Nenhuma câmera encontrada",
+      reportPendingToast:
+        "Fluxo de denúncia e bloqueio será conectado na próxima etapa.",
+    },
   },
   forms: {
     searchPlaceholder: "Buscar jogos...",

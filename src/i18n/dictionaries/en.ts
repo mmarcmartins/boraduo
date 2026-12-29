@@ -67,6 +67,71 @@ export const en: TranslationDictionary = {
       cancelSearch: "Cancel search",
       leave: "Leave",
     },
+    stage: {
+      youSuffix: "(You)",
+      micReady: "Microphone ready",
+      micMuted: "Microphone muted",
+      testAudioCameraHint:
+        "You can test your audio or camera while you wait.",
+      testAudioOnlyHint: "You can test your audio while you wait.",
+      voiceOnlyBadge: "Voice only",
+      voiceOnlyHint: "Optional. Stay on voice only if you prefer.",
+      enableCamera: "Turn on camera",
+      disableCamera: "Turn off camera",
+      cameraOnBadge: "Camera on",
+      cameraPreviewLabel: "Your camera preview",
+      partnerVideoLabel: "Partner video",
+      reportBlockAction: "Report / Block",
+      searchingWaitPrefix: "Wait time:",
+      searchingTitle: "Finding your duo...",
+      searchingSubtitle: "Relax, your timer is not counting yet.",
+      chosenGamesLabel: "Chosen games",
+      instantConnectNote:
+        "As soon as we find someone, you connect immediately in this room.",
+      expandQueueBanner:
+        "The queue is a bit quiet — Go back and pick more games to match faster.",
+      expandQueueAction: "Go back and pick games",
+      cancelNoCostFooter: "Cancelling the search spends no tokens or time.",
+      likeNoteBefore:
+        "Liking uses your token for this call • A mutual match unlocks contacts",
+      likeNoteAfter:
+        "Remaining time applies only to this call. Leaving ends this token.",
+      matchBannerTitle: "It's a Match! — You both liked each other",
+      matchBannerWarning: "Save now: contacts disappear when you leave.",
+      matchDiscordLabel: "Discord:",
+      matchSteamLabel: "Steam:",
+      copyContactAria: "Copy contact",
+      partnerRotatedChip: "Free swap",
+      partnerRotatedTitle: "Your duo switched rooms",
+      partnerRotatedBody: "We are finding another duo for you at no cost.",
+      partnerDisconnectedTitle: "Your duo disconnected",
+      partnerDisconnectedBody:
+        "Your timer keeps running. Share code {code} so they can rejoin.",
+      copyCodeAction: "Copy code",
+      reconnectingTitle: "You lost connection",
+      reconnectingBody:
+        "Your internet fluctuated. We are reconnecting automatically — your timer is paused.",
+      reconnectingMeta:
+        "Timer paused at {time} • Attempt {attempt} of {max}",
+      tryNowAction: "Try now",
+      leaveRoomAction: "Leave room",
+      offlineTitle: "We couldn't reconnect",
+      offlineBody:
+        "It looks like you went offline. Your remaining time is paused and saved.",
+      offlineReturnPrompt:
+        "Want to return to the same room when your internet is back?",
+      tryAgainAction: "Try again",
+      backHomeAction: "Back to home",
+      devicesTitle: "Audio & video",
+      devicesMicLabel: "Microphone",
+      devicesOutputLabel: "Audio output",
+      devicesCameraLabel: "Camera",
+      devicesDoneAction: "Done",
+      devicesSystemDefault: "System default",
+      devicesCameraUnavailable: "No camera found",
+      reportPendingToast:
+        "Report and block flow will be wired in the next epic.",
+    },
   },
   forms: {
     searchPlaceholder: "Search games...",
