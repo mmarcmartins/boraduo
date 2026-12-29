@@ -1,0 +1,19 @@
+---
+import Main from "@layouts/Main.astro";
+import { RoomExperience } from "@organisms/RoomExperience";
+
+const session = Astro.locals.session;
+if (session.status !== "active") {
+  return Astro.redirect("/", 302);
+}
+
+const rawGames = Astro.url.searchParams.get("games") ?? "";
+const gameIds = rawGames
+  .split(",")
+  .map((item) => item.trim())
+  .filter(Boolean);
+---
+
+<Main title="Boraduo - Sala" header={false}>
+  <RoomExperience client:load user={session.user} gameIds={gameIds} />
+</Main>

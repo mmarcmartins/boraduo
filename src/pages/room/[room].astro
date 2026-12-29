@@ -1,12 +1,28 @@
 ---
-import Main from "../../layouts/Main.astro";
-import { RoomReactive } from "@organisms/RoomReactive";
+import Main from "@layouts/Main.astro";
+import { RoomExperience } from "@organisms/RoomExperience";
+import { normalizeRoomCode } from "@utils/home";
+
+const session = Astro.locals.session;
+if (session.status !== "active") {
+  return Astro.redirect("/", 302);
+}
+
+const rawRoom = (Astro.params.room ?? "").trim();
+const isQueue = rawRoom.toLowerCase() === "queue" || rawRoom === "";
+const roomCode = isQueue ? null : normalizeRoomCode(rawRoom);
+const rawGames = Astro.url.searchParams.get("games") ?? "";
+const gameIds = rawGames
+  .split(",")
+  .map((item) => item.trim())
+  .filter(Boolean);
 ---
 
 <Main title="Boraduo - Sala" header={false}>
-  <main
-    class="max-w-full w-[1920px] h-screen p-[20px] bg-[url('/images/bgroom.svg')] bg-no-repeat bg-left-bottom"
-  >
-    <RoomReactive client:only="react" />
-  </main>
+  <RoomExperience
+    client:load
+    user={session.user}
+    roomCode={roomCode}
+    gameIds={gameIds}
+  />
 </Main>
