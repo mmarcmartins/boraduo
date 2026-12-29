@@ -1,6 +1,8 @@
 import type { AuthProvider, AuthSession } from "../../types.ts";
 import { parseOnboardingPayload } from "../onboarding/schema.ts";
+import { parseProfileUpdatePayload } from "../profile/schema.ts";
 import {
+  CannotUnlinkLastProviderError,
   createAuthClient,
   parseDevOutcome,
   readAuthClientConfig,
@@ -353,4 +355,185 @@ export async function handleOnboardingSubmit(params: {
   } catch {
     return jsonResponse({ error: "onboarding_failed" }, 502);
   }
+}
+
+type ActiveSessionResult =
+  | { ok: true; token: string; client: AuthClient }
+  | { ok: false; response: Response };
+
+async function requireActiveSession(params: {
+  cookies: CookieStore;
+  env: AuthEnv;
+  client?: AuthClient;
+  upstreamErrorCode: string;
+}): Promise<ActiveSessionResult> {
+  const token = params.cookies.get(AUTH_SESSION_COOKIE)?.value;
+  if (!token) {
+    return {
+      ok: false,
+      response: jsonResponse({ error: "unauthenticated" }, 401),
+    };
+  }
+
+  const client =
+    params.client ?? createAuthClient(readAuthClientConfig(params.env));
+
+  let session: AuthSession;
+  try {
+    session = await client.fetchSession(token);
+  } catch {
+    return {
+      ok: false,
+      response: jsonResponse({ error: params.upstreamErrorCode }, 502),
+    };
+  }
+
+  if (session.status === "unauthenticated") {
+    return {
+      ok: false,
+      response: jsonResponse({ error: "unauthenticated" }, 401),
+    };
+  }
+  if (session.status === "suspended") {
+    return {
+      ok: false,
+      response: jsonResponse({ error: "account_suspended" }, 403),
+    };
+  }
+  if (session.status === "onboarding_required") {
+    return {
+      ok: false,
+      response: jsonResponse({ error: "onboarding_required" }, 403),
+    };
+  }
+
+  return { ok: true, token, client };
+}
+
+export async function handleProfileUpdate(params: {
+  request: Request;
+  cookies: CookieStore;
+  env: AuthEnv;
+  client?: AuthClient;
+}): Promise<Response> {
+  const auth = await requireActiveSession({
+    cookies: params.cookies,
+    env: params.env,
+    client: params.client,
+    upstreamErrorCode: "profile_update_failed",
+  });
+  if (!auth.ok) {
+    return auth.response;
+  }
+
+  let body: unknown;
+  try {
+    body = await params.request.json();
+  } catch {
+    return jsonResponse({ error: "invalid_json" }, 400);
+  }
+
+  const parsed = parseProfileUpdatePayload(body);
+  if (!parsed.ok) {
+    return jsonResponse(
+      { error: "validation_error", fields: parsed.errors },
+      400,
+    );
+  }
+
+  try {
+    const session = await auth.client.updateProfile(auth.token, parsed.data);
+    return jsonResponse({ session }, 200);
+  } catch {
+    return jsonResponse({ error: "profile_update_failed" }, 502);
+  }
+}
+
+export async function handleProfileProviderLink(params: {
+  provider: string | undefined;
+  cookies: CookieStore;
+  env: AuthEnv;
+  client?: AuthClient;
+}): Promise<Response> {
+  const provider = parseAuthProvider(params.provider);
+  if (!provider) {
+    return jsonResponse({ error: "invalid_provider" }, 400);
+  }
+
+  const auth = await requireActiveSession({
+    cookies: params.cookies,
+    env: params.env,
+    client: params.client,
+    upstreamErrorCode: "provider_link_failed",
+  });
+  if (!auth.ok) {
+    return auth.response;
+  }
+
+  try {
+    const session = await auth.client.linkProvider(auth.token, provider);
+    return jsonResponse({ session }, 200);
+  } catch {
+    return jsonResponse({ error: "provider_link_failed" }, 502);
+  }
+}
+
+export async function handleProfileProviderUnlink(params: {
+  provider: string | undefined;
+  cookies: CookieStore;
+  env: AuthEnv;
+  client?: AuthClient;
+}): Promise<Response> {
+  const provider = parseAuthProvider(params.provider);
+  if (!provider) {
+    return jsonResponse({ error: "invalid_provider" }, 400);
+  }
+
+  const auth = await requireActiveSession({
+    cookies: params.cookies,
+    env: params.env,
+    client: params.client,
+    upstreamErrorCode: "provider_unlink_failed",
+  });
+  if (!auth.ok) {
+    return auth.response;
+  }
+
+  try {
+    const session = await auth.client.unlinkProvider(auth.token, provider);
+    return jsonResponse({ session }, 200);
+  } catch (error) {
+    if (error instanceof CannotUnlinkLastProviderError) {
+      return jsonResponse({ error: "cannot_unlink_last_provider" }, 409);
+    }
+    return jsonResponse({ error: "provider_unlink_failed" }, 502);
+  }
+}
+
+export async function handleAccountDelete(params: {
+  url: URL;
+  cookies: CookieStore;
+  env: AuthEnv;
+  client?: AuthClient;
+}): Promise<Response> {
+  const auth = await requireActiveSession({
+    cookies: params.cookies,
+    env: params.env,
+    client: params.client,
+    upstreamErrorCode: "account_delete_failed",
+  });
+  if (!auth.ok) {
+    return auth.response;
+  }
+
+  try {
+    await auth.client.deleteAccount(auth.token);
+  } catch {
+    return jsonResponse({ error: "account_delete_failed" }, 502);
+  }
+
+  clearAuthCookie(params.cookies, AUTH_SESSION_COOKIE, params.url);
+  clearAuthCookie(params.cookies, AUTH_LAST_PROVIDER_COOKIE, params.url);
+
+  return jsonResponse({ ok: true }, 200);
 }

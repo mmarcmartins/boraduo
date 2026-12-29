@@ -5,16 +5,21 @@ import {
   DEV_ONBOARDED_TOKEN,
   createAuthClient,
   resetDevOnboardingState,
+  resetDevProfileState,
   type AuthClient,
 } from "./client.ts";
 import {
   AUTH_LAST_PROVIDER_COOKIE,
   AUTH_SESSION_COOKIE,
+  handleAccountDelete,
   handleAuthCallback,
   handleAuthLogout,
   handleAuthStart,
   handleDevSession,
   handleOnboardingSubmit,
+  handleProfileProviderLink,
+  handleProfileProviderUnlink,
+  handleProfileUpdate,
   handleSessionMiddleware,
   type CookieSetOptions,
   type CookieStore,
@@ -323,6 +328,32 @@ describe("handleSessionMiddleware", () => {
     assert.equal(response.status, 302);
     assert.equal(response.headers.get("location"), "/suspended");
     assert.equal(locals.session.status, "suspended");
+  });
+
+  it("redirects unauthenticated users from /profile to /", async () => {
+    const client = createAuthClient({ adapter: "dev" });
+    let nextCalled = false;
+    const locals: { session: AuthSession } = {
+      session: { status: "unauthenticated" },
+    };
+
+    const response = await handleSessionMiddleware({
+      url: new URL("http://localhost:4402/profile"),
+      cookies: new MemoryCookies(),
+      locals,
+      getClient: () => client,
+      next: async () => {
+        nextCalled = true;
+        return new Response("ok", { status: 200 });
+      },
+      redirect: (path, status = 302) =>
+        new Response(null, { status, headers: { location: path } }),
+    });
+
+    assert.equal(nextCalled, false);
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get("location"), "/");
+    assert.equal(locals.session.status, "unauthenticated");
   });
 });
 
@@ -791,5 +822,369 @@ describe("handleOnboardingSubmit", () => {
     assert.deepEqual(await response.json(), { error: "onboarding_failed" });
     assert.equal(cookies.get(AUTH_SESSION_COOKIE)?.value, "dev:onboarding_required");
     assert.equal(cookies.sets.has(AUTH_SESSION_COOKIE), false);
+  });
+});
+
+describe("handleProfileUpdate", () => {
+  const profileUrl = new URL("http://localhost:4402/api/profile");
+  const validPayload = {
+    avatarKey: "neutral_01",
+    nickname: "UpdatedDuo",
+    age: 25,
+    discord: "updated.duo",
+    steam: "updated_steam",
+    audioInputId: "mic-1",
+    audioOutputId: "spk-1",
+  };
+
+  it("returns 401 when unauthenticated (missing or invalid session cookie)", async () => {
+    const missingCookie = await handleProfileUpdate({
+      request: new Request(profileUrl, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      cookies: new MemoryCookies(),
+      env: DEV_ENV,
+    });
+    assert.equal(missingCookie.status, 401);
+    assert.deepEqual(await missingCookie.json(), { error: "unauthenticated" });
+
+    const invalidToken = await handleProfileUpdate({
+      request: new Request(profileUrl, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "unknown-token" }),
+      env: DEV_ENV,
+    });
+    assert.equal(invalidToken.status, 401);
+    assert.deepEqual(await invalidToken.json(), { error: "unauthenticated" });
+  });
+
+  it("returns 403 for suspended or onboarding_required sessions", async () => {
+    const suspended = await handleProfileUpdate({
+      request: new Request(profileUrl, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:suspended" }),
+      env: DEV_ENV,
+    });
+    assert.equal(suspended.status, 403);
+    assert.deepEqual(await suspended.json(), { error: "account_suspended" });
+
+    const onboarding = await handleProfileUpdate({
+      request: new Request(profileUrl, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      cookies: new MemoryCookies({
+        [AUTH_SESSION_COOKIE]: "dev:onboarding_required",
+      }),
+      env: DEV_ENV,
+    });
+    assert.equal(onboarding.status, 403);
+    assert.deepEqual(await onboarding.json(), { error: "onboarding_required" });
+  });
+
+  it("returns 400 on malformed JSON", async () => {
+    const response = await handleProfileUpdate({
+      request: new Request(profileUrl, {
+        method: "PATCH",
+        body: "{not-json",
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: "invalid_json" });
+  });
+
+  it("returns 400 with field errors on invalid payload", async () => {
+    const response = await handleProfileUpdate({
+      request: new Request(profileUrl, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          avatarKey: "initials",
+          nickname: "YoungUser",
+          age: 12,
+        }),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), {
+      error: "validation_error",
+      fields: {
+        age: "age_too_young",
+        discord: "contact_required",
+      },
+    });
+  });
+
+  it("updates and persists profile on the dev adapter", async () => {
+    resetDevProfileState();
+    const response = await handleProfileUpdate({
+      request: new Request(profileUrl, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 200);
+    const body = (await response.json()) as { session: AuthSession };
+    if (body.session.status !== "active") {
+      throw new Error(`Expected active session, got ${body.session.status}`);
+    }
+    assert.equal(body.session.user.name, "UpdatedDuo");
+    assert.equal(body.session.user.avatarKey, "neutral_01");
+    assert.equal(body.session.user.age, 25);
+    assert.equal(body.session.user.discord, "updated.duo");
+    assert.equal(body.session.user.steam, "updated_steam");
+    assert.deepEqual(body.session.user.audioPreferences, {
+      inputDeviceId: "mic-1",
+      outputDeviceId: "spk-1",
+    });
+
+    const fetched = await createAuthClient({ adapter: "dev" }).fetchSession(
+      "dev:active",
+    );
+    assert.deepEqual(fetched, body.session);
+    resetDevProfileState();
+  });
+
+  it("returns 502 on upstream updateProfile failure", async () => {
+    const failingClient: AuthClient = {
+      ...createAuthClient({ adapter: "dev" }),
+      async updateProfile() {
+        throw new Error("upstream down");
+      },
+    };
+
+    const response = await handleProfileUpdate({
+      request: new Request(profileUrl, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+      client: failingClient,
+    });
+
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: "profile_update_failed" });
+  });
+});
+
+describe("handleProfileProviderUnlink", () => {
+  it("returns 400 when provider is invalid or missing", async () => {
+    const invalid = await handleProfileProviderUnlink({
+      provider: "github",
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+    });
+    assert.equal(invalid.status, 400);
+    assert.deepEqual(await invalid.json(), { error: "invalid_provider" });
+
+    const missing = await handleProfileProviderUnlink({
+      provider: undefined,
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+    });
+    assert.equal(missing.status, 400);
+    assert.deepEqual(await missing.json(), { error: "invalid_provider" });
+  });
+
+  it("unlinks a secondary provider and returns 409 when unlinking the last remaining provider", async () => {
+    resetDevProfileState();
+    const cookies = new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" });
+
+    const unlinked = await handleProfileProviderUnlink({
+      provider: "discord",
+      cookies,
+      env: DEV_ENV,
+    });
+    assert.equal(unlinked.status, 200);
+    const body = (await unlinked.json()) as { session: AuthSession };
+    if (body.session.status !== "active") {
+      throw new Error(`Expected active session, got ${body.session.status}`);
+    }
+    const discordAccount = body.session.user.linkedAccounts?.find(
+      (account) => account.provider === "discord",
+    );
+    const googleAccount = body.session.user.linkedAccounts?.find(
+      (account) => account.provider === "google",
+    );
+    assert.equal(discordAccount?.connected, false);
+    assert.equal(googleAccount?.connected, true);
+
+    const lastRemaining = await handleProfileProviderUnlink({
+      provider: "google",
+      cookies,
+      env: DEV_ENV,
+    });
+    assert.equal(lastRemaining.status, 409);
+    assert.deepEqual(await lastRemaining.json(), {
+      error: "cannot_unlink_last_provider",
+    });
+
+    resetDevProfileState();
+  });
+
+  it("returns 502 on unexpected upstream unlink error", async () => {
+    const failingClient: AuthClient = {
+      ...createAuthClient({ adapter: "dev" }),
+      async unlinkProvider() {
+        throw new Error("upstream down");
+      },
+    };
+
+    const response = await handleProfileProviderUnlink({
+      provider: "discord",
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+      client: failingClient,
+    });
+
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), {
+      error: "provider_unlink_failed",
+    });
+  });
+});
+
+describe("handleProfileProviderLink", () => {
+  it("returns 400 when provider is invalid", async () => {
+    const response = await handleProfileProviderLink({
+      provider: "steam",
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: "invalid_provider" });
+  });
+
+  it("links a provider and returns the updated active session", async () => {
+    resetDevProfileState();
+    const cookies = new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" });
+
+    await handleProfileProviderUnlink({
+      provider: "discord",
+      cookies,
+      env: DEV_ENV,
+    });
+
+    const linked = await handleProfileProviderLink({
+      provider: "discord",
+      cookies,
+      env: DEV_ENV,
+    });
+    assert.equal(linked.status, 200);
+    const body = (await linked.json()) as { session: AuthSession };
+    if (body.session.status !== "active") {
+      throw new Error(`Expected active session, got ${body.session.status}`);
+    }
+    const discordAccount = body.session.user.linkedAccounts?.find(
+      (account) => account.provider === "discord",
+    );
+    assert.equal(discordAccount?.connected, true);
+
+    resetDevProfileState();
+  });
+
+  it("returns 502 on upstream link error", async () => {
+    const failingClient: AuthClient = {
+      ...createAuthClient({ adapter: "dev" }),
+      async linkProvider() {
+        throw new Error("upstream down");
+      },
+    };
+
+    const response = await handleProfileProviderLink({
+      provider: "discord",
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+      client: failingClient,
+    });
+
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: "provider_link_failed" });
+  });
+});
+
+describe("handleAccountDelete", () => {
+  const profileUrl = new URL("http://localhost:4402/api/profile");
+
+  it("returns 401 when unauthenticated", async () => {
+    const response = await handleAccountDelete({
+      url: profileUrl,
+      cookies: new MemoryCookies(),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 401);
+    assert.deepEqual(await response.json(), { error: "unauthenticated" });
+  });
+
+  it("deletes account and clears auth cookies with Max-Age=0", async () => {
+    resetDevProfileState();
+    const cookies = new MemoryCookies({
+      [AUTH_SESSION_COOKIE]: "dev:active",
+      [AUTH_LAST_PROVIDER_COOKIE]: "google",
+    });
+
+    const response = await handleAccountDelete({
+      url: profileUrl,
+      cookies,
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true });
+    assert.equal(cookies.sets.get(AUTH_SESSION_COOKIE)?.options?.maxAge, 0);
+    assert.equal(
+      cookies.sets.get(AUTH_LAST_PROVIDER_COOKIE)?.options?.maxAge,
+      0,
+    );
+  });
+
+  it("returns 502 on upstream failure without clearing auth cookies", async () => {
+    const cookies = new MemoryCookies({
+      [AUTH_SESSION_COOKIE]: "dev:active",
+      [AUTH_LAST_PROVIDER_COOKIE]: "google",
+    });
+    const failingClient: AuthClient = {
+      ...createAuthClient({ adapter: "dev" }),
+      async deleteAccount() {
+        throw new Error("upstream down");
+      },
+    };
+
+    const response = await handleAccountDelete({
+      url: profileUrl,
+      cookies,
+      env: DEV_ENV,
+      client: failingClient,
+    });
+
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: "account_delete_failed" });
+    assert.equal(cookies.get(AUTH_SESSION_COOKIE)?.value, "dev:active");
+    assert.equal(cookies.get(AUTH_LAST_PROVIDER_COOKIE)?.value, "google");
+    assert.equal(cookies.sets.has(AUTH_SESSION_COOKIE), false);
+    assert.equal(cookies.sets.has(AUTH_LAST_PROVIDER_COOKIE), false);
   });
 });
