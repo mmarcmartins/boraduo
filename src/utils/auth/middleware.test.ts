@@ -20,6 +20,8 @@ import {
   handleProfileProviderLink,
   handleProfileProviderUnlink,
   handleProfileUpdate,
+  handleQueueJoin,
+  handleRoomReconnect,
   handleSessionMiddleware,
   type CookieSetOptions,
   type CookieStore,
@@ -575,6 +577,8 @@ describe("handleDevSession", () => {
     for (const payload of [
       { outcome: "onboarding_required" },
       { status: "active" },
+      { outcome: "active_zero" },
+      { outcome: "active_saved" },
       { outcome: "suspended" },
       { status: "suspended_permanent" },
     ]) {
@@ -1183,5 +1187,344 @@ describe("handleAccountDelete", () => {
     assert.equal(cookies.get(AUTH_LAST_PROVIDER_COOKIE)?.value, "discord");
     assert.equal(cookies.sets.has(AUTH_SESSION_COOKIE), false);
     assert.equal(cookies.sets.has(AUTH_LAST_PROVIDER_COOKIE), false);
+  });
+});
+
+describe("handleQueueJoin", () => {
+  const queueUrl = new URL("http://localhost:4402/api/queue/join");
+
+  it("returns 401 when unauthenticated (missing or invalid session cookie)", async () => {
+    const missingCookie = await handleQueueJoin({
+      request: new Request(queueUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ gameIds: ["valorant"] }),
+      }),
+      cookies: new MemoryCookies(),
+      env: DEV_ENV,
+    });
+    assert.equal(missingCookie.status, 401);
+    assert.deepEqual(await missingCookie.json(), { error: "unauthenticated" });
+
+    const invalidToken = await handleQueueJoin({
+      request: new Request(queueUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ gameIds: ["valorant"] }),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "unknown-token" }),
+      env: DEV_ENV,
+    });
+    assert.equal(invalidToken.status, 401);
+    assert.deepEqual(await invalidToken.json(), { error: "unauthenticated" });
+  });
+
+  it("returns 403 for suspended or onboarding_required sessions", async () => {
+    const suspended = await handleQueueJoin({
+      request: new Request(queueUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ gameIds: ["valorant"] }),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:suspended" }),
+      env: DEV_ENV,
+    });
+    assert.equal(suspended.status, 403);
+    assert.deepEqual(await suspended.json(), { error: "account_suspended" });
+
+    const onboarding = await handleQueueJoin({
+      request: new Request(queueUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ gameIds: ["valorant"] }),
+      }),
+      cookies: new MemoryCookies({
+        [AUTH_SESSION_COOKIE]: "dev:onboarding_required",
+      }),
+      env: DEV_ENV,
+    });
+    assert.equal(onboarding.status, 403);
+    assert.deepEqual(await onboarding.json(), { error: "onboarding_required" });
+  });
+
+  it("returns 400 on malformed JSON", async () => {
+    const response = await handleQueueJoin({
+      request: new Request(queueUrl, {
+        method: "POST",
+        body: "{bad-json",
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: "invalid_json" });
+  });
+
+  it("returns 400 on empty or invalid gameIds", async () => {
+    for (const payload of [
+      { gameIds: [] },
+      { gameIds: ["   "] },
+      { gameIds: ["valorant", ""] },
+      { gameIds: [123] },
+      {},
+    ]) {
+      const response = await handleQueueJoin({
+        request: new Request(queueUrl, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload),
+        }),
+        cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+        env: DEV_ENV,
+      });
+
+      assert.equal(response.status, 400);
+      assert.deepEqual(await response.json(), {
+        error: "validation_error",
+        fields: { gameIds: "min_one_game" },
+      });
+    }
+  });
+
+  it("returns 402 no_tokens on dev:active_zero", async () => {
+    const response = await handleQueueJoin({
+      request: new Request(queueUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ gameIds: ["valorant"] }),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active_zero" }),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 402);
+    assert.deepEqual(await response.json(), { error: "no_tokens" });
+  });
+
+  it("returns 429 rate_limited on rate-limit-test", async () => {
+    const response = await handleQueueJoin({
+      request: new Request(queueUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ gameIds: ["rate-limit-test"] }),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 429);
+    assert.deepEqual(await response.json(), { error: "rate_limited" });
+  });
+
+  it("returns 200 with roomUrl on dev:active_saved and trims/deduplicates gameIds", async () => {
+    const response = await handleQueueJoin({
+      request: new Request(queueUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          game_ids: [" valorant ", "cs2", "valorant"],
+        }),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active_saved" }),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      roomUrl: "/room/queue?games=valorant%2Ccs2",
+    });
+  });
+
+  it("returns 502 on upstream failure", async () => {
+    const failingClient: AuthClient = {
+      ...createAuthClient({ adapter: "dev" }),
+      async startQueue() {
+        throw new Error("upstream down");
+      },
+    };
+
+    const response = await handleQueueJoin({
+      request: new Request(queueUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ gameIds: ["valorant"] }),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+      client: failingClient,
+    });
+
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: "queue_join_failed" });
+  });
+});
+
+describe("handleRoomReconnect", () => {
+  const reconnectUrl = new URL("http://localhost:4402/api/rooms/reconnect");
+
+  it("returns 401 when unauthenticated (missing or invalid session cookie)", async () => {
+    const missingCookie = await handleRoomReconnect({
+      request: new Request(reconnectUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ roomCode: "BD-9K4M2P" }),
+      }),
+      cookies: new MemoryCookies(),
+      env: DEV_ENV,
+    });
+    assert.equal(missingCookie.status, 401);
+    assert.deepEqual(await missingCookie.json(), { error: "unauthenticated" });
+
+    const invalidToken = await handleRoomReconnect({
+      request: new Request(reconnectUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ roomCode: "BD-9K4M2P" }),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "unknown-token" }),
+      env: DEV_ENV,
+    });
+    assert.equal(invalidToken.status, 401);
+    assert.deepEqual(await invalidToken.json(), { error: "unauthenticated" });
+  });
+
+  it("returns 403 for suspended or onboarding_required sessions", async () => {
+    const suspended = await handleRoomReconnect({
+      request: new Request(reconnectUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ roomCode: "BD-9K4M2P" }),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:suspended" }),
+      env: DEV_ENV,
+    });
+    assert.equal(suspended.status, 403);
+    assert.deepEqual(await suspended.json(), { error: "account_suspended" });
+
+    const onboarding = await handleRoomReconnect({
+      request: new Request(reconnectUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ roomCode: "BD-9K4M2P" }),
+      }),
+      cookies: new MemoryCookies({
+        [AUTH_SESSION_COOKIE]: "dev:onboarding_required",
+      }),
+      env: DEV_ENV,
+    });
+    assert.equal(onboarding.status, 403);
+    assert.deepEqual(await onboarding.json(), { error: "onboarding_required" });
+  });
+
+  it("returns 400 on malformed JSON", async () => {
+    const response = await handleRoomReconnect({
+      request: new Request(reconnectUrl, {
+        method: "POST",
+        body: "{bad-json",
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: "invalid_json" });
+  });
+
+  it("returns 400 on empty or malformed roomCode", async () => {
+    for (const payload of [
+      { roomCode: "" },
+      { roomCode: "   " },
+      { roomCode: "AB" },
+      { roomCode: "BD-INVALID!!" },
+      {},
+    ]) {
+      const response = await handleRoomReconnect({
+        request: new Request(reconnectUrl, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload),
+        }),
+        cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+        env: DEV_ENV,
+      });
+
+      assert.equal(response.status, 400);
+      assert.deepEqual(await response.json(), {
+        error: "validation_error",
+        fields: { roomCode: "invalid_room_code" },
+      });
+    }
+  });
+
+  it("returns 404 invalid_room_code on BD-CLOSED", async () => {
+    const response = await handleRoomReconnect({
+      request: new Request(reconnectUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ roomCode: "BD-CLOSED" }),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 404);
+    assert.deepEqual(await response.json(), { error: "invalid_room_code" });
+  });
+
+  it("returns 429 rate_limited on BD-RATE", async () => {
+    const response = await handleRoomReconnect({
+      request: new Request(reconnectUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ roomCode: "BD-RATE" }),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 429);
+    assert.deepEqual(await response.json(), { error: "rate_limited" });
+  });
+
+  it("returns 200 with normalized roomCode and roomUrl on bd-9k4m2p", async () => {
+    const response = await handleRoomReconnect({
+      request: new Request(reconnectUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ room_code: " bd-9k4m2p " }),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      roomCode: "BD-9K4M2P",
+      roomUrl: "/room/BD-9K4M2P",
+    });
+  });
+
+  it("returns 502 on upstream failure", async () => {
+    const failingClient: AuthClient = {
+      ...createAuthClient({ adapter: "dev" }),
+      async reconnectRoom() {
+        throw new Error("upstream down");
+      },
+    };
+
+    const response = await handleRoomReconnect({
+      request: new Request(reconnectUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ roomCode: "BD-9K4M2P" }),
+      }),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+      env: DEV_ENV,
+      client: failingClient,
+    });
+
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: "room_reconnect_failed" });
   });
 });
