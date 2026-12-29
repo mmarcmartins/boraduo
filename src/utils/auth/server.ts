@@ -1,8 +1,12 @@
 import type { AuthProvider, AuthSession } from "../../types.ts";
+import { isValidRoomCodeFormat, normalizeRoomCode } from "../home/games.ts";
 import { parseOnboardingPayload } from "../onboarding/schema.ts";
 import { parseProfileUpdatePayload } from "../profile/schema.ts";
 import {
   CannotUnlinkLastProviderError,
+  InsufficientTokensError,
+  InvalidRoomCodeError,
+  RateLimitedError,
   createAuthClient,
   parseDevOutcome,
   readAuthClientConfig,
@@ -536,4 +540,137 @@ export async function handleAccountDelete(params: {
   clearAuthCookie(params.cookies, AUTH_LAST_PROVIDER_COOKIE, params.url);
 
   return jsonResponse({ ok: true }, 200);
+}
+
+function parseQueueGameIds(body: unknown): string[] | null {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return null;
+  }
+  const record = body as Record<string, unknown>;
+  const raw = record.gameIds ?? record.game_ids;
+  if (!Array.isArray(raw)) {
+    return null;
+  }
+  const seen = new Set<string>();
+  const gameIds: string[] = [];
+  for (const entry of raw) {
+    if (typeof entry !== "string") {
+      return null;
+    }
+    const trimmed = entry.trim();
+    if (trimmed === "") {
+      return null;
+    }
+    if (!seen.has(trimmed)) {
+      seen.add(trimmed);
+      gameIds.push(trimmed);
+    }
+  }
+  return gameIds.length > 0 ? gameIds : null;
+}
+
+export async function handleQueueJoin(params: {
+  request: Request;
+  cookies: CookieStore;
+  env: AuthEnv;
+  client?: AuthClient;
+}): Promise<Response> {
+  const auth = await requireActiveSession({
+    cookies: params.cookies,
+    env: params.env,
+    client: params.client,
+    upstreamErrorCode: "queue_join_failed",
+  });
+  if (!auth.ok) {
+    return auth.response;
+  }
+
+  let body: unknown;
+  try {
+    body = await params.request.json();
+  } catch {
+    return jsonResponse({ error: "invalid_json" }, 400);
+  }
+
+  const gameIds = parseQueueGameIds(body);
+  if (!gameIds) {
+    return jsonResponse(
+      { error: "validation_error", fields: { gameIds: "min_one_game" } },
+      400,
+    );
+  }
+
+  try {
+    const result = await auth.client.startQueue(auth.token, gameIds);
+    return jsonResponse({ roomUrl: result.roomUrl }, 200);
+  } catch (error) {
+    if (error instanceof InsufficientTokensError) {
+      return jsonResponse({ error: "no_tokens" }, 402);
+    }
+    if (error instanceof RateLimitedError) {
+      return jsonResponse({ error: "rate_limited" }, 429);
+    }
+    return jsonResponse({ error: "queue_join_failed" }, 502);
+  }
+}
+
+function parseRoomCode(body: unknown): string | null {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return null;
+  }
+  const record = body as Record<string, unknown>;
+  const raw = record.roomCode ?? record.room_code;
+  if (typeof raw !== "string") {
+    return null;
+  }
+  const normalized = normalizeRoomCode(raw);
+  return isValidRoomCodeFormat(normalized) ? normalized : null;
+}
+
+export async function handleRoomReconnect(params: {
+  request: Request;
+  cookies: CookieStore;
+  env: AuthEnv;
+  client?: AuthClient;
+}): Promise<Response> {
+  const auth = await requireActiveSession({
+    cookies: params.cookies,
+    env: params.env,
+    client: params.client,
+    upstreamErrorCode: "room_reconnect_failed",
+  });
+  if (!auth.ok) {
+    return auth.response;
+  }
+
+  let body: unknown;
+  try {
+    body = await params.request.json();
+  } catch {
+    return jsonResponse({ error: "invalid_json" }, 400);
+  }
+
+  const normalized = parseRoomCode(body);
+  if (!normalized) {
+    return jsonResponse(
+      { error: "validation_error", fields: { roomCode: "invalid_room_code" } },
+      400,
+    );
+  }
+
+  try {
+    const result = await auth.client.reconnectRoom(auth.token, normalized);
+    return jsonResponse(
+      { roomCode: result.roomCode, roomUrl: result.roomUrl },
+      200,
+    );
+  } catch (error) {
+    if (error instanceof InvalidRoomCodeError) {
+      return jsonResponse({ error: "invalid_room_code" }, 404);
+    }
+    if (error instanceof RateLimitedError) {
+      return jsonResponse({ error: "rate_limited" }, 429);
+    }
+    return jsonResponse({ error: "room_reconnect_failed" }, 502);
+  }
 }

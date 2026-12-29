@@ -42,6 +42,8 @@ export {
   handleProfileProviderLink,
   handleProfileProviderUnlink,
   handleProfileUpdate,
+  handleQueueJoin,
+  handleRoomReconnect,
   handleSessionMiddleware,
   resolveRequestSession,
 } from "./server";
