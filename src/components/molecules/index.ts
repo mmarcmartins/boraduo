@@ -27,17 +27,6 @@ export {
 export { SystemAlert, type SystemAlertProps } from "./SystemAlert";
 
 export {
-  SelectAutoComplete,
-  type OptionItem,
-  type SelectAutoCompleteProps,
-} from "./SelectAutoComplete";
-
-export {
-  HomeFormFooter,
-  type HomeFormFooterProps,
-} from "./HomeFormFooter";
-
-export {
   BenefitList,
   type BenefitListProps,
   type BenefitListVariant,
