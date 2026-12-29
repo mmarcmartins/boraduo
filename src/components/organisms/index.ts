@@ -49,3 +49,19 @@ export {
   resolveOnboardingFieldError,
 } from "./OnboardingCard";
 export type { OnboardingCardProps } from "./OnboardingCard";
+
+export {
+  ProfileView,
+  buildProfileDefaultValues,
+  deleteAccountRequest,
+  formatUnlinkModalBody,
+  linkProviderRequest,
+  resolveProfileFieldError,
+  signOutProfileRequest,
+  toHeaderAuthBalance,
+  toHeaderAuthUser,
+  toProfileUpdatePayload,
+  unlinkProviderRequest,
+  updateProfileRequest,
+} from "./ProfileView";
+export type { ProfileFormOutput, ProfileViewProps } from "./ProfileView";
