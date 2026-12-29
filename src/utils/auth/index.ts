@@ -11,10 +11,12 @@ export type {
   SuspensionDeadlineCopy,
 } from "./routing";
 export {
+  DEV_ONBOARDED_TOKEN,
   createAuthClient,
   parseAuthSession,
   parseDevOutcome,
   readAuthClientConfig,
+  resetDevOnboardingState,
 } from "./client";
 export type {
   AuthClient,

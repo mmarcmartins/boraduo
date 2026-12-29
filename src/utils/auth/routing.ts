@@ -31,7 +31,7 @@ const POST_AUTH_DESTINATIONS: Record<AuthStatus, AuthRoute> = {
   suspended: "/suspended",
 };
 
-const SUSPENDED_PROTECTED_PREFIXES = ["/room", "/profile", "/tokens", "/buy"];
+const PROTECTED_PREFIXES = ["/room", "/profile", "/tokens", "/buy"];
 
 const SUSPENSION_TIME_ZONE = "America/Sao_Paulo";
 
@@ -47,27 +47,39 @@ function normalizePath(pathname: string): string {
   return trimmed === "" ? "/" : trimmed;
 }
 
-function isSuspendedProtectedPath(pathname: string): boolean {
+function isProtectedAppPath(pathname: string): boolean {
   const path = normalizePath(pathname);
   return (
     path === "/" ||
-    SUSPENDED_PROTECTED_PREFIXES.some(
+    PROTECTED_PREFIXES.some(
       (prefix) => path === prefix || path.startsWith(`${prefix}/`),
     )
   );
 }
 
-function leaveSuspendedPage(pathname: string): AuthRoute | null {
-  return normalizePath(pathname) === "/suspended" ? "/" : null;
+function leaveRestrictedStatusPages(pathname: string): AuthRoute | null {
+  const path = normalizePath(pathname);
+  return path === "/suspended" || path === "/onboarding" ? "/" : null;
 }
 
 const ROUTE_GUARDS: Record<AuthStatus, (pathname: string) => AuthRoute | null> =
   {
-    unauthenticated: leaveSuspendedPage,
-    onboarding_required: leaveSuspendedPage,
-    active: leaveSuspendedPage,
-    suspended: (pathname) =>
-      isSuspendedProtectedPath(pathname) ? "/suspended" : null,
+    unauthenticated: leaveRestrictedStatusPages,
+    onboarding_required: (pathname) => {
+      const path = normalizePath(pathname);
+      if (isProtectedAppPath(path) || path === "/suspended") {
+        return "/onboarding";
+      }
+      return null;
+    },
+    active: leaveRestrictedStatusPages,
+    suspended: (pathname) => {
+      const path = normalizePath(pathname);
+      if (isProtectedAppPath(path) || path === "/onboarding") {
+        return "/suspended";
+      }
+      return null;
+    },
   };
 
 export function parseAuthProvider(value: unknown): AuthProvider | null {

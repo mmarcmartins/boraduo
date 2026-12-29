@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { AuthSession, AuthUser } from "../../types.ts";
 import {
+  DEV_ONBOARDED_TOKEN,
   createAuthClient,
   parseAuthSession,
   parseDevOutcome,
   readAuthClientConfig,
+  resetDevOnboardingState,
 } from "./client.ts";
 import {
   formatSuspensionDeadline,
@@ -76,9 +78,11 @@ describe("resolveRouteGuardRedirect", () => {
   const onboarding: AuthSession = { status: "onboarding_required", user: USER };
   const unauthenticated: AuthSession = { status: "unauthenticated" };
 
-  it("redirects suspended users from protected routes to /suspended", () => {
+  it("redirects suspended users from protected routes and /onboarding to /suspended", () => {
     const protectedPaths = [
       "/",
+      "/onboarding",
+      "/onboarding/",
       "/room",
       "/room/demo",
       "/profile",
@@ -106,10 +110,38 @@ describe("resolveRouteGuardRedirect", () => {
     }
   });
 
-  it("redirects non-suspended users away from /suspended", () => {
-    for (const session of [unauthenticated, onboarding, active]) {
+  it("redirects onboarding_required users to /onboarding on protected routes and /suspended", () => {
+    const gatedPaths = [
+      "/",
+      "/room",
+      "/room/demo",
+      "/profile",
+      "/tokens",
+      "/buy",
+      "/suspended",
+    ];
+    for (const path of gatedPaths) {
+      assert.equal(resolveRouteGuardRedirect(onboarding, path), "/onboarding");
+    }
+    const allowedPaths = [
+      "/onboarding",
+      "/onboarding/",
+      "/api/onboarding",
+      "/api/auth/logout",
+      "/terms",
+      "/auth/error",
+    ];
+    for (const path of allowedPaths) {
+      assert.equal(resolveRouteGuardRedirect(onboarding, path), null);
+    }
+  });
+
+  it("redirects unauthenticated and active users away from /suspended and /onboarding", () => {
+    for (const session of [unauthenticated, active]) {
       assert.equal(resolveRouteGuardRedirect(session, "/suspended"), "/");
       assert.equal(resolveRouteGuardRedirect(session, "/suspended/"), "/");
+      assert.equal(resolveRouteGuardRedirect(session, "/onboarding"), "/");
+      assert.equal(resolveRouteGuardRedirect(session, "/onboarding/"), "/");
       assert.equal(resolveRouteGuardRedirect(session, "/"), null);
       assert.equal(resolveRouteGuardRedirect(session, "/room/demo"), null);
     }
@@ -337,5 +369,70 @@ describe("readAuthClientConfig and dev adapter", () => {
       status: "unauthenticated",
     });
     await assert.rejects(() => client.exchangeCode("bad-code", callback));
+  });
+
+  it("completes onboarding idempotently in dev adapter with +1 token once", async () => {
+    resetDevOnboardingState();
+    const client = createAuthClient({ adapter: "dev" });
+
+    const first = await client.completeOnboarding("dev:onboarding_required", {
+      avatarKey: "initials",
+      nickname: "Feaven",
+      age: 22,
+      discord: "feaven_gg",
+    });
+
+    assert.equal(first.tokenBonusGranted, true);
+    assert.equal(first.token, DEV_ONBOARDED_TOKEN);
+    assert.equal(first.session.status, "active");
+    assert.equal(first.session.user.name, "Feaven");
+    assert.equal(first.session.user.avatarKey, "initials");
+    assert.equal(first.session.user.tokens, 1);
+
+    const fetched = await client.fetchSession(DEV_ONBOARDED_TOKEN);
+    assert.deepEqual(fetched, first.session);
+
+    const retry = await client.completeOnboarding("dev:onboarding_required", {
+      avatarKey: "neutral_01",
+      nickname: "Feaven",
+      age: 22,
+      discord: "feaven_gg",
+    });
+    assert.equal(retry.tokenBonusGranted, false);
+    assert.equal(retry.session.user.tokens, 1);
+  });
+
+  it("parses prefill and extended user fields on AuthSession", () => {
+    const parsed = parseAuthSession({
+      status: "onboarding_required",
+      user: { id: "u-1", name: "Feaven" },
+      prefill: { nickname: "Feaven", discord: "feaven_gg", provider: "discord" },
+    });
+    assert.deepEqual(parsed, {
+      status: "onboarding_required",
+      user: { id: "u-1", name: "Feaven" },
+      prefill: { nickname: "Feaven", discord: "feaven_gg", provider: "discord" },
+    });
+
+    const activeParsed = parseAuthSession({
+      status: "active",
+      user: {
+        id: "u-1",
+        name: "Feaven",
+        avatar_key: "neutral_01",
+        tokens: 1,
+        saved_seconds: 120,
+      },
+    });
+    assert.deepEqual(activeParsed, {
+      status: "active",
+      user: {
+        id: "u-1",
+        name: "Feaven",
+        avatarKey: "neutral_01",
+        tokens: 1,
+        savedSeconds: 120,
+      },
+    });
   });
 });
