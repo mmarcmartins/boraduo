@@ -1,4 +1,14 @@
-import type { AuthProvider, AuthSession, AuthUser, SuspensionInfo } from "../../types";
+import type {
+  ActiveAuthSession,
+  AuthProvider,
+  AuthSession,
+  AuthUser,
+  AvatarKey,
+  OnboardingPayload,
+  OnboardingPrefill,
+  OnboardingResult,
+  SuspensionInfo,
+} from "../../types.ts";
 
 export type AuthClientConfig =
   | { adapter: "dev" }
@@ -25,17 +35,41 @@ export interface AuthClient {
   ): URL;
   exchangeCode(code: string, callbackUrl: URL): Promise<AuthGrant>;
   fetchSession(token: string): Promise<AuthSession>;
+  completeOnboarding(
+    token: string,
+    payload: OnboardingPayload,
+  ): Promise<OnboardingResult>;
   logout(token: string): Promise<void>;
 }
 
 const UNAUTHENTICATED: AuthSession = { status: "unauthenticated" };
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEV_USER: AuthUser = { id: "dev-user", name: "Dev Duo" };
+const DEV_ACTIVE_USER: AuthUser = {
+  id: "dev-user",
+  name: "Dev Duo",
+  avatarKey: "initials",
+  tokens: 1,
+};
 const DEV_PREFIX = "dev:";
+export const DEV_ONBOARDED_TOKEN = "dev:onboarded";
+
+let devCompletedSession: {
+  user: AuthUser;
+  bonusGranted: boolean;
+} | null = null;
+
+export function resetDevOnboardingState(): void {
+  devCompletedSession = null;
+}
 
 const DEV_SESSIONS: Record<DevSessionKey, (now: Date) => AuthSession> = {
-  onboarding_required: () => ({ status: "onboarding_required", user: DEV_USER }),
-  active: () => ({ status: "active", user: DEV_USER }),
+  onboarding_required: () => ({
+    status: "onboarding_required",
+    user: DEV_USER,
+    prefill: { nickname: DEV_USER.name },
+  }),
+  active: () => ({ status: "active", user: DEV_ACTIVE_USER }),
   suspended: (now) => ({
     status: "suspended",
     user: DEV_USER,
@@ -56,6 +90,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function parseAvatarKey(value: unknown): AvatarKey | undefined {
+  return value === "initials" || value === "neutral_01" ? value : undefined;
+}
+
+function parseProvider(value: unknown): AuthProvider | undefined {
+  return value === "google" || value === "discord" ? value : undefined;
+}
+
 function parseUser(value: unknown): AuthUser | null {
   if (
     !isRecord(value) ||
@@ -65,7 +107,51 @@ function parseUser(value: unknown): AuthUser | null {
   ) {
     return null;
   }
-  return { id: value.id, name: value.name };
+  const user: AuthUser = { id: value.id, name: value.name };
+  const avatarKey = parseAvatarKey(value.avatarKey ?? value.avatar_key);
+  if (avatarKey) {
+    user.avatarKey = avatarKey;
+  }
+  if (
+    typeof value.tokens === "number" &&
+    Number.isInteger(value.tokens) &&
+    value.tokens >= 0
+  ) {
+    user.tokens = value.tokens;
+  }
+  const savedSeconds = value.savedSeconds ?? value.saved_seconds;
+  if (
+    typeof savedSeconds === "number" &&
+    Number.isInteger(savedSeconds) &&
+    savedSeconds >= 0
+  ) {
+    user.savedSeconds = savedSeconds;
+  }
+  if (typeof value.discord === "string" && value.discord.trim() !== "") {
+    user.discord = value.discord.trim();
+  }
+  if (typeof value.steam === "string" && value.steam.trim() !== "") {
+    user.steam = value.steam.trim();
+  }
+  return user;
+}
+
+function parsePrefill(value: unknown): OnboardingPrefill | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  const prefill: OnboardingPrefill = {};
+  if (typeof value.nickname === "string" && value.nickname.trim() !== "") {
+    prefill.nickname = value.nickname.trim();
+  }
+  if (typeof value.discord === "string" && value.discord.trim() !== "") {
+    prefill.discord = value.discord.trim();
+  }
+  const provider = parseProvider(value.provider);
+  if (provider) {
+    prefill.provider = provider;
+  }
+  return Object.keys(prefill).length > 0 ? prefill : undefined;
 }
 
 function parseSuspension(value: unknown): SuspensionInfo | null {
@@ -101,9 +187,14 @@ export function parseAuthSession(value: unknown): AuthSession | null {
     return null;
   }
   switch (value.status) {
-    case "onboarding_required":
+    case "onboarding_required": {
+      const prefill = parsePrefill(value.prefill);
+      return prefill
+        ? { status: "onboarding_required", user, prefill }
+        : { status: "onboarding_required", user };
+    }
     case "active":
-      return { status: value.status, user };
+      return { status: "active", user };
     case "suspended": {
       const suspension = parseSuspension(value.suspension);
       return suspension ? { status: "suspended", user, suspension } : null;
@@ -140,6 +231,12 @@ export function readAuthClientConfig(env: {
 }
 
 function devSessionFromToken(token: string): AuthSession | null {
+  if (token === DEV_ONBOARDED_TOKEN) {
+    return {
+      status: "active",
+      user: devCompletedSession?.user ?? DEV_ACTIVE_USER,
+    };
+  }
   const key = token.startsWith(DEV_PREFIX)
     ? parseDevOutcome(token.slice(DEV_PREFIX.length))
     : null;
@@ -167,22 +264,55 @@ const devClient: AuthClient = {
   async fetchSession(token) {
     return devSessionFromToken(token) ?? UNAUTHENTICATED;
   },
+  async completeOnboarding(token, payload) {
+    const current = devSessionFromToken(token);
+    if (!current || current.status === "unauthenticated") {
+      throw new Error("Onboarding requires an authenticated session");
+    }
+    if (current.status === "suspended") {
+      throw new Error("Suspended accounts cannot complete onboarding");
+    }
+    if (current.status === "active") {
+      return {
+        session: current,
+        tokenBonusGranted: false,
+        token: DEV_ONBOARDED_TOKEN,
+      };
+    }
+
+    const alreadyGranted = devCompletedSession?.bonusGranted === true;
+    const user: AuthUser = {
+      id: current.user.id,
+      name: payload.nickname,
+      avatarKey: payload.avatarKey,
+      tokens: 1,
+      ...(payload.discord ? { discord: payload.discord } : {}),
+      ...(payload.steam ? { steam: payload.steam } : {}),
+    };
+    devCompletedSession = { user, bonusGranted: true };
+    return {
+      session: { status: "active", user },
+      tokenBonusGranted: !alreadyGranted,
+      token: DEV_ONBOARDED_TOKEN,
+    };
+  },
   async logout() {},
 };
 
 function httpClient(apiUrl: string): AuthClient {
   const base = apiUrl.endsWith("/") ? apiUrl : `${apiUrl}/`;
-  const endpoint = (path: string) => new URL(`auth/${path}`, base);
+  const authEndpoint = (path: string) => new URL(`auth/${path}`, base);
+  const endpoint = (path: string) => new URL(path, base);
   const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 
   return {
     authorizeUrl(provider, callbackUrl) {
-      const url = endpoint(provider);
+      const url = authEndpoint(provider);
       url.searchParams.set("redirect_uri", callbackUrl.href);
       return url;
     },
     async exchangeCode(code, callbackUrl) {
-      const response = await fetch(endpoint("token"), {
+      const response = await fetch(authEndpoint("token"), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ code, redirect_uri: callbackUrl.href }),
@@ -199,7 +329,7 @@ function httpClient(apiUrl: string): AuthClient {
       return { token, session };
     },
     async fetchSession(token) {
-      const response = await fetch(endpoint("session"), {
+      const response = await fetch(authEndpoint("session"), {
         headers: bearer(token),
       });
       if (response.status === 401) {
@@ -214,8 +344,47 @@ function httpClient(apiUrl: string): AuthClient {
       }
       return session;
     },
+    async completeOnboarding(token, payload) {
+      const response = await fetch(endpoint("onboarding"), {
+        method: "POST",
+        headers: {
+          ...bearer(token),
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          avatar_key: payload.avatarKey,
+          nickname: payload.nickname,
+          age: payload.age,
+          ...(payload.discord ? { discord: payload.discord } : {}),
+          ...(payload.steam ? { steam: payload.steam } : {}),
+        }),
+      });
+      if (!response.ok) {
+        throw new Error(`Onboarding completion failed: ${response.status}`);
+      }
+      const body: unknown = await response.json();
+      const parsedSession = isRecord(body)
+        ? parseAuthSession(body.session)
+        : null;
+      if (!parsedSession || parsedSession.status !== "active") {
+        throw new Error("Onboarding completion returned an invalid session");
+      }
+      const session: ActiveAuthSession = parsedSession;
+      const rawBonus = isRecord(body)
+        ? (body.tokenBonusGranted ?? body.token_bonus_granted)
+        : undefined;
+      const nextToken =
+        isRecord(body) && typeof body.token === "string" && body.token !== ""
+          ? body.token
+          : undefined;
+      return {
+        session,
+        tokenBonusGranted: rawBonus === true,
+        ...(nextToken ? { token: nextToken } : {}),
+      };
+    },
     async logout(token) {
-      const response = await fetch(endpoint("logout"), {
+      const response = await fetch(authEndpoint("logout"), {
         method: "POST",
         headers: bearer(token),
       });
