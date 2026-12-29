@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  DEFAULT_DEVICE_ID,
+  canUnlinkProvider,
+  enumerateAudioDevices,
+  loadAudioPreferences,
+  normalizeLinkedAccounts,
+  parseProfileUpdatePayload,
+} from "./index.ts";
+
+describe("parseProfileUpdatePayload", () => {
+  it("accepts valid profile payload with audio preferences", () => {
+    const result = parseProfileUpdatePayload({
+      avatarKey: "neutral_01",
+      nickname: "  Feaven  ",
+      age: "24",
+      audioInputId: "mic-1",
+      audioOutputId: "spk-2",
+    });
+
+    assert.deepEqual(result, {
+      ok: true,
+      data: {
+        avatarKey: "neutral_01",
+        nickname: "Feaven",
+        age: 24,
+        audioPreferences: {
+          inputDeviceId: "mic-1",
+          outputDeviceId: "spk-2",
+        },
+      },
+    });
+  });
+
+  it("rejects invalid age and short nickname", () => {
+    const result = parseProfileUpdatePayload({
+      avatarKey: "initials",
+      nickname: "A",
+      age: 11,
+    });
+    assert.deepEqual(result, {
+      ok: false,
+      errors: {
+        nickname: "nickname_too_short",
+        age: "age_too_young",
+      },
+    });
+  });
+});
+
+describe("linked provider invariants", () => {
+  it("normalizes missing providers to disconnected entries", () => {
+    assert.deepEqual(
+      normalizeLinkedAccounts([
+        { provider: "discord", connected: true, identifier: "@feaven", isPrimary: true },
+      ]),
+      [
+        { provider: "discord", connected: true, identifier: "@feaven", isPrimary: true },
+        { provider: "steam", connected: false },
+      ],
+    );
+  });
+
+  it("prevents unlinking the last connected provider", () => {
+    const bothConnected = [
+      { provider: "discord" as const, connected: true, isPrimary: true },
+      { provider: "steam" as const, connected: true },
+    ];
+    assert.equal(canUnlinkProvider(bothConnected, "steam"), true);
+    assert.equal(canUnlinkProvider(bothConnected, "discord"), true);
+
+    const onlyDiscord = [
+      { provider: "discord" as const, connected: true, isPrimary: true },
+      { provider: "steam" as const, connected: false },
+    ];
+    assert.equal(canUnlinkProvider(onlyDiscord, "discord"), false);
+    assert.equal(canUnlinkProvider(onlyDiscord, "steam"), false);
+  });
+});
+
+describe("audio preferences SSR safety", () => {
+  it("returns empty preferences and system defaults in Node without window/navigator", async () => {
+    assert.deepEqual(loadAudioPreferences(), {});
+    const snapshot = await enumerateAudioDevices({
+      systemDefault: "Padrão do sistema",
+      microphonePrefix: "Microfone",
+      speakerPrefix: "Saída de áudio",
+    });
+    assert.deepEqual(snapshot.inputs, [
+      { value: DEFAULT_DEVICE_ID, label: "Padrão do sistema" },
+    ]);
+    assert.deepEqual(snapshot.outputs, [
+      { value: DEFAULT_DEVICE_ID, label: "Padrão do sistema" },
+    ]);
+    assert.equal(snapshot.supportsOutputSelection, false);
+  });
+});

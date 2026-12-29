@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { AuthSession, AuthUser } from "../../types.ts";
 import {
+  CannotUnlinkLastProviderError,
   DEV_ONBOARDED_TOKEN,
   createAuthClient,
   parseAuthSession,
   parseDevOutcome,
   readAuthClientConfig,
   resetDevOnboardingState,
+  resetDevProfileState,
 } from "./client.ts";
 import {
   formatSuspensionDeadline,
@@ -136,6 +138,13 @@ describe("resolveRouteGuardRedirect", () => {
     }
   });
 
+  it("redirects unauthenticated users from /profile to / while allowing active users", () => {
+    assert.equal(resolveRouteGuardRedirect(unauthenticated, "/profile"), "/");
+    assert.equal(resolveRouteGuardRedirect(unauthenticated, "/profile/"), "/");
+    assert.equal(resolveRouteGuardRedirect(active, "/profile"), null);
+    assert.equal(resolveRouteGuardRedirect(active, "/profile/"), null);
+  });
+
   it("redirects unauthenticated and active users away from /suspended and /onboarding", () => {
     for (const session of [unauthenticated, active]) {
       assert.equal(resolveRouteGuardRedirect(session, "/suspended"), "/");
@@ -149,12 +158,13 @@ describe("resolveRouteGuardRedirect", () => {
 });
 
 describe("parseAuthProvider", () => {
-  it("accepts google and discord and rejects everything else", () => {
-    assert.equal(parseAuthProvider("google"), "google");
+  it("accepts discord and steam and rejects google and everything else", () => {
     assert.equal(parseAuthProvider("discord"), "discord");
+    assert.equal(parseAuthProvider("steam"), "steam");
     for (const invalid of [
+      "google",
       "github",
-      "GOOGLE",
+      "STEAM",
       "",
       "toString",
       "constructor",
@@ -178,9 +188,9 @@ describe("parseAuthErrorParams", () => {
   it("maps standard OAuth error codes when reason is absent", () => {
     assert.deepEqual(
       parseAuthErrorParams(
-        new URLSearchParams("provider=google&error=access_denied"),
+        new URLSearchParams("provider=steam&error=access_denied"),
       ),
-      { provider: "google", reason: "cancelled" },
+      { provider: "steam", reason: "cancelled" },
     );
     assert.deepEqual(
       parseAuthErrorParams(
@@ -338,9 +348,9 @@ describe("readAuthClientConfig and dev adapter", () => {
     const client = createAuthClient({ adapter: "dev" });
     const callback = new URL("http://localhost:4401/api/auth/callback");
 
-    const cancelUrl = client.authorizeUrl("google", callback, "cancelled");
+    const cancelUrl = client.authorizeUrl("steam", callback, "cancelled");
     assert.deepEqual(parseAuthErrorParams(cancelUrl.searchParams), {
-      provider: "google",
+      provider: "steam",
       reason: "cancelled",
     });
 
@@ -379,7 +389,6 @@ describe("readAuthClientConfig and dev adapter", () => {
       avatarKey: "initials",
       nickname: "Feaven",
       age: 22,
-      discord: "feaven_gg",
     });
 
     assert.equal(first.tokenBonusGranted, true);
@@ -396,7 +405,6 @@ describe("readAuthClientConfig and dev adapter", () => {
       avatarKey: "neutral_01",
       nickname: "Feaven",
       age: 22,
-      discord: "feaven_gg",
     });
     assert.equal(retry.tokenBonusGranted, false);
     assert.equal(retry.session.user.tokens, 1);
@@ -406,12 +414,12 @@ describe("readAuthClientConfig and dev adapter", () => {
     const parsed = parseAuthSession({
       status: "onboarding_required",
       user: { id: "u-1", name: "Feaven" },
-      prefill: { nickname: "Feaven", discord: "feaven_gg", provider: "discord" },
+      prefill: { nickname: "Feaven", provider: "discord" },
     });
     assert.deepEqual(parsed, {
       status: "onboarding_required",
       user: { id: "u-1", name: "Feaven" },
-      prefill: { nickname: "Feaven", discord: "feaven_gg", provider: "discord" },
+      prefill: { nickname: "Feaven", provider: "discord" },
     });
 
     const activeParsed = parseAuthSession({
@@ -434,5 +442,49 @@ describe("readAuthClientConfig and dev adapter", () => {
         savedSeconds: 120,
       },
     });
+  });
+
+  it("supports profile update, provider link/unlink with last-provider protection, and account deletion in dev adapter", async () => {
+    resetDevProfileState();
+    const client = createAuthClient({ adapter: "dev" });
+
+    const updated = await client.updateProfile("dev:active", {
+      avatarKey: "neutral_01",
+      nickname: "Updated Duo",
+      age: 26,
+      audioPreferences: { inputDeviceId: "mic-1", outputDeviceId: "spk-1" },
+    });
+    assert.equal(updated.user.name, "Updated Duo");
+    assert.equal(updated.user.avatarKey, "neutral_01");
+    assert.equal(updated.user.age, 26);
+
+    const afterUnlink = await client.unlinkProvider("dev:active", "steam");
+    assert.equal(
+      afterUnlink.user.linkedAccounts?.find((a) => a.provider === "steam")
+        ?.connected,
+      false,
+    );
+
+    let unlinkError: unknown = null;
+    try {
+      await client.unlinkProvider("dev:active", "discord");
+    } catch (error) {
+      unlinkError = error;
+    }
+    assert.equal(unlinkError instanceof CannotUnlinkLastProviderError, true);
+
+    const afterRelink = await client.linkProvider("dev:active", "steam");
+    assert.equal(
+      afterRelink.user.linkedAccounts?.find((a) => a.provider === "steam")
+        ?.connected,
+      true,
+    );
+
+    await client.deleteAccount("dev:active");
+    const afterDelete = await client.fetchSession("dev:active");
+    assert.equal(afterDelete.status, "active");
+    if (afterDelete.status === "active") {
+      assert.equal(afterDelete.user.name, "Dev Duo");
+    }
   });
 });

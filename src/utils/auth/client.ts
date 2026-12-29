@@ -1,14 +1,25 @@
 import type {
   ActiveAuthSession,
+  AudioPreferences,
   AuthProvider,
   AuthSession,
   AuthUser,
   AvatarKey,
+  LinkedProviderAccount,
   OnboardingPayload,
   OnboardingPrefill,
   OnboardingResult,
+  ProfileUpdatePayload,
   SuspensionInfo,
 } from "../../types.ts";
+import { canUnlinkProvider, normalizeLinkedAccounts } from "../profile/schema.ts";
+
+export class CannotUnlinkLastProviderError extends Error {
+  constructor() {
+    super("Cannot unlink the last connected authentication provider");
+    this.name = "CannotUnlinkLastProviderError";
+  }
+}
 
 export type AuthClientConfig =
   | { adapter: "dev" }
@@ -39,17 +50,46 @@ export interface AuthClient {
     token: string,
     payload: OnboardingPayload,
   ): Promise<OnboardingResult>;
+  updateProfile(
+    token: string,
+    payload: ProfileUpdatePayload,
+  ): Promise<ActiveAuthSession>;
+  linkProvider(
+    token: string,
+    provider: AuthProvider,
+  ): Promise<ActiveAuthSession>;
+  unlinkProvider(
+    token: string,
+    provider: AuthProvider,
+  ): Promise<ActiveAuthSession>;
+  deleteAccount(token: string): Promise<void>;
   logout(token: string): Promise<void>;
 }
 
 const UNAUTHENTICATED: AuthSession = { status: "unauthenticated" };
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DEV_USER: AuthUser = { id: "dev-user", name: "Dev Duo" };
+const DEV_DEFAULT_LINKED_ACCOUNTS: LinkedProviderAccount[] = [
+  {
+    provider: "discord",
+    connected: true,
+    identifier: "@dev_duo",
+    isPrimary: true,
+  },
+  {
+    provider: "steam",
+    connected: true,
+    identifier: "dev_duo_steam",
+  },
+];
 const DEV_ACTIVE_USER: AuthUser = {
   id: "dev-user",
   name: "Dev Duo",
   avatarKey: "initials",
+  age: 22,
   tokens: 1,
+  discord: "dev_duo",
+  linkedAccounts: DEV_DEFAULT_LINKED_ACCOUNTS,
 };
 const DEV_PREFIX = "dev:";
 export const DEV_ONBOARDED_TOKEN = "dev:onboarded";
@@ -60,6 +100,10 @@ let devCompletedSession: {
 } | null = null;
 
 export function resetDevOnboardingState(): void {
+  devCompletedSession = null;
+}
+
+export function resetDevProfileState(): void {
   devCompletedSession = null;
 }
 
@@ -95,7 +139,7 @@ function parseAvatarKey(value: unknown): AvatarKey | undefined {
 }
 
 function parseProvider(value: unknown): AuthProvider | undefined {
-  return value === "google" || value === "discord" ? value : undefined;
+  return value === "discord" || value === "steam" ? value : undefined;
 }
 
 function parseUser(value: unknown): AuthUser | null {
@@ -133,6 +177,52 @@ function parseUser(value: unknown): AuthUser | null {
   if (typeof value.steam === "string" && value.steam.trim() !== "") {
     user.steam = value.steam.trim();
   }
+  if (
+    typeof value.age === "number" &&
+    Number.isInteger(value.age) &&
+    value.age >= 13 &&
+    value.age <= 120
+  ) {
+    user.age = value.age;
+  }
+  const rawLinked = value.linkedAccounts ?? value.linked_accounts;
+  if (Array.isArray(rawLinked)) {
+    const parsedAccounts: LinkedProviderAccount[] = [];
+    for (const entry of rawLinked) {
+      if (!isRecord(entry)) continue;
+      const provider = parseProvider(entry.provider);
+      if (!provider || typeof entry.connected !== "boolean") continue;
+      const account: LinkedProviderAccount = {
+        provider,
+        connected: entry.connected,
+      };
+      if (typeof entry.identifier === "string" && entry.identifier.trim() !== "") {
+        account.identifier = entry.identifier.trim();
+      }
+      if (entry.isPrimary === true || entry.is_primary === true) {
+        account.isPrimary = true;
+      }
+      parsedAccounts.push(account);
+    }
+    if (parsedAccounts.length > 0) {
+      user.linkedAccounts = parsedAccounts;
+    }
+  }
+  const rawAudio = value.audioPreferences ?? value.audio_preferences;
+  if (isRecord(rawAudio)) {
+    const audio: AudioPreferences = {};
+    const inputId = rawAudio.inputDeviceId ?? rawAudio.input_device_id;
+    const outputId = rawAudio.outputDeviceId ?? rawAudio.output_device_id;
+    if (typeof inputId === "string" && inputId.trim() !== "") {
+      audio.inputDeviceId = inputId.trim();
+    }
+    if (typeof outputId === "string" && outputId.trim() !== "") {
+      audio.outputDeviceId = outputId.trim();
+    }
+    if (Object.keys(audio).length > 0) {
+      user.audioPreferences = audio;
+    }
+  }
   return user;
 }
 
@@ -143,9 +233,6 @@ function parsePrefill(value: unknown): OnboardingPrefill | undefined {
   const prefill: OnboardingPrefill = {};
   if (typeof value.nickname === "string" && value.nickname.trim() !== "") {
     prefill.nickname = value.nickname.trim();
-  }
-  if (typeof value.discord === "string" && value.discord.trim() !== "") {
-    prefill.discord = value.discord.trim();
   }
   const provider = parseProvider(value.provider);
   if (provider) {
@@ -237,6 +324,12 @@ function devSessionFromToken(token: string): AuthSession | null {
       user: devCompletedSession?.user ?? DEV_ACTIVE_USER,
     };
   }
+  if (token === `${DEV_PREFIX}active` && devCompletedSession) {
+    return {
+      status: "active",
+      user: devCompletedSession.user,
+    };
+  }
   const key = token.startsWith(DEV_PREFIX)
     ? parseDevOutcome(token.slice(DEV_PREFIX.length))
     : null;
@@ -285,9 +378,9 @@ const devClient: AuthClient = {
       id: current.user.id,
       name: payload.nickname,
       avatarKey: payload.avatarKey,
+      age: payload.age,
       tokens: 1,
-      ...(payload.discord ? { discord: payload.discord } : {}),
-      ...(payload.steam ? { steam: payload.steam } : {}),
+      linkedAccounts: DEV_DEFAULT_LINKED_ACCOUNTS,
     };
     devCompletedSession = { user, bonusGranted: true };
     return {
@@ -295,6 +388,81 @@ const devClient: AuthClient = {
       tokenBonusGranted: !alreadyGranted,
       token: DEV_ONBOARDED_TOKEN,
     };
+  },
+  async updateProfile(token, payload) {
+    const current = devSessionFromToken(token);
+    if (!current || current.status !== "active") {
+      throw new Error("Profile update requires an active session");
+    }
+    const user: AuthUser = {
+      ...current.user,
+      name: payload.nickname,
+      avatarKey: payload.avatarKey,
+      age: payload.age,
+      ...(payload.audioPreferences
+        ? { audioPreferences: payload.audioPreferences }
+        : {}),
+    };
+    devCompletedSession = {
+      user,
+      bonusGranted: devCompletedSession?.bonusGranted ?? true,
+    };
+    return { status: "active", user };
+  },
+  async linkProvider(token, provider) {
+    const current = devSessionFromToken(token);
+    if (!current || current.status !== "active") {
+      throw new Error("Linking provider requires an active session");
+    }
+    const accounts = normalizeLinkedAccounts(
+      current.user.linkedAccounts ?? DEV_DEFAULT_LINKED_ACCOUNTS,
+    ).map((account) =>
+      account.provider === provider
+        ? {
+            ...account,
+            connected: true,
+            identifier:
+              account.identifier ??
+              (provider === "discord" ? "@dev_duo" : "dev_duo_steam"),
+          }
+        : account,
+    );
+    const user: AuthUser = { ...current.user, linkedAccounts: accounts };
+    devCompletedSession = {
+      user,
+      bonusGranted: devCompletedSession?.bonusGranted ?? true,
+    };
+    return { status: "active", user };
+  },
+  async unlinkProvider(token, provider) {
+    const current = devSessionFromToken(token);
+    if (!current || current.status !== "active") {
+      throw new Error("Unlinking provider requires an active session");
+    }
+    const existing = normalizeLinkedAccounts(
+      current.user.linkedAccounts ?? DEV_DEFAULT_LINKED_ACCOUNTS,
+    );
+    if (!canUnlinkProvider(existing, provider)) {
+      throw new CannotUnlinkLastProviderError();
+    }
+    const accounts = existing.map((account) =>
+      account.provider === provider
+        ? { provider: account.provider, connected: false }
+        : account,
+    );
+    const user: AuthUser = { ...current.user, linkedAccounts: accounts };
+    devCompletedSession = {
+      user,
+      bonusGranted: devCompletedSession?.bonusGranted ?? true,
+    };
+    return { status: "active", user };
+  },
+  async deleteAccount(token) {
+    const current = devSessionFromToken(token);
+    if (!current || current.status !== "active") {
+      throw new Error("Deleting account requires an active session");
+    }
+    devCompletedSession = null;
   },
   async logout() {},
 };
@@ -355,8 +523,6 @@ function httpClient(apiUrl: string): AuthClient {
           avatar_key: payload.avatarKey,
           nickname: payload.nickname,
           age: payload.age,
-          ...(payload.discord ? { discord: payload.discord } : {}),
-          ...(payload.steam ? { steam: payload.steam } : {}),
         }),
       });
       if (!response.ok) {
@@ -382,6 +548,85 @@ function httpClient(apiUrl: string): AuthClient {
         tokenBonusGranted: rawBonus === true,
         ...(nextToken ? { token: nextToken } : {}),
       };
+    },
+    async updateProfile(token, payload) {
+      const response = await fetch(endpoint("me"), {
+        method: "PATCH",
+        headers: {
+          ...bearer(token),
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          avatar_key: payload.avatarKey,
+          nickname: payload.nickname,
+          age: payload.age,
+          ...(payload.audioPreferences
+            ? {
+                audio_preferences: {
+                  input_device_id: payload.audioPreferences.inputDeviceId,
+                  output_device_id: payload.audioPreferences.outputDeviceId,
+                },
+              }
+            : {}),
+        }),
+      });
+      if (!response.ok) {
+        throw new Error(`Profile update failed: ${response.status}`);
+      }
+      const body: unknown = await response.json();
+      const parsedSession = isRecord(body)
+        ? parseAuthSession(body.session ?? body)
+        : null;
+      if (!parsedSession || parsedSession.status !== "active") {
+        throw new Error("Profile update returned an invalid session");
+      }
+      return parsedSession;
+    },
+    async linkProvider(token, provider) {
+      const response = await fetch(endpoint(`me/providers/${provider}/link`), {
+        method: "POST",
+        headers: bearer(token),
+      });
+      if (!response.ok) {
+        throw new Error(`Link provider failed: ${response.status}`);
+      }
+      const body: unknown = await response.json();
+      const parsedSession = isRecord(body)
+        ? parseAuthSession(body.session ?? body)
+        : null;
+      if (!parsedSession || parsedSession.status !== "active") {
+        throw new Error("Link provider returned an invalid session");
+      }
+      return parsedSession;
+    },
+    async unlinkProvider(token, provider) {
+      const response = await fetch(endpoint(`me/providers/${provider}`), {
+        method: "DELETE",
+        headers: bearer(token),
+      });
+      if (response.status === 409) {
+        throw new CannotUnlinkLastProviderError();
+      }
+      if (!response.ok) {
+        throw new Error(`Unlink provider failed: ${response.status}`);
+      }
+      const body: unknown = await response.json();
+      const parsedSession = isRecord(body)
+        ? parseAuthSession(body.session ?? body)
+        : null;
+      if (!parsedSession || parsedSession.status !== "active") {
+        throw new Error("Unlink provider returned an invalid session");
+      }
+      return parsedSession;
+    },
+    async deleteAccount(token) {
+      const response = await fetch(endpoint("me"), {
+        method: "DELETE",
+        headers: bearer(token),
+      });
+      if (!response.ok && response.status !== 204) {
+        throw new Error(`Delete account failed: ${response.status}`);
+      }
     },
     async logout(token) {
       const response = await fetch(authEndpoint("logout"), {

@@ -125,17 +125,17 @@ export function LoggedOutHome({
             className="mt-3.5 flex w-full flex-col gap-4 lg:mt-5 lg:flex-row lg:gap-6"
           >
             <OAuthButton
-              provider="google"
-              loading={pendingProvider === "google"}
-              disabled={isLocked}
-              onClick={() => handleOAuthClick("google")}
-              className="min-h-[52px] w-full justify-center rounded-md font-sans text-[15px] font-medium lg:min-h-[54px] lg:w-[262px] lg:justify-start"
-            />
-            <OAuthButton
               provider="discord"
               loading={pendingProvider === "discord"}
               disabled={isLocked}
               onClick={() => handleOAuthClick("discord")}
+              className="min-h-[52px] w-full justify-center rounded-md font-sans text-[15px] font-medium lg:min-h-[54px] lg:w-[262px] lg:justify-start"
+            />
+            <OAuthButton
+              provider="steam"
+              loading={pendingProvider === "steam"}
+              disabled={isLocked}
+              onClick={() => handleOAuthClick("steam")}
               className="min-h-[52px] w-full justify-center rounded-md font-sans text-[15px] font-medium lg:min-h-[54px] lg:w-[262px] lg:justify-start"
             />
           </div>

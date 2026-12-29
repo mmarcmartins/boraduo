@@ -17,7 +17,7 @@ const meta = {
   argTypes: {
     initialPendingProvider: {
       control: "inline-radio",
-      options: [null, "google", "discord"],
+      options: [null, "discord", "steam"],
     },
     termsHref: { control: "text" },
     className: { control: "text" },
@@ -42,14 +42,14 @@ export const Mobile: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const googleBtn = canvas.getByRole("button", { name: "Entrar com Google" });
+    const steamBtn = canvas.getByRole("button", { name: "Entrar com Steam" });
     const discordBtn = canvas.getByRole("button", {
       name: "Entrar com Discord",
     });
 
-    await expect(googleBtn).toBeVisible();
+    await expect(steamBtn).toBeVisible();
     await expect(discordBtn).toBeVisible();
-    await expect(googleBtn.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+    await expect(steamBtn.getBoundingClientRect().height).toBeGreaterThanOrEqual(
       44,
     );
     await expect(
@@ -72,7 +72,7 @@ export const EnglishLocale: Story = {
       await canvas.findByText("Find your duo the simple way!"),
     ).toBeVisible();
     await expect(
-      await canvas.findByRole("button", { name: "Sign in with Google" }),
+      await canvas.findByRole("button", { name: "Sign in with Steam" }),
     ).toBeVisible();
     await expect(
       await canvas.findByRole("button", { name: "Sign in with Discord" }),
@@ -80,9 +80,9 @@ export const EnglishLocale: Story = {
   },
 };
 
-export const LoadingGoogle: Story = {
+export const LoadingSteam: Story = {
   args: {
-    initialPendingProvider: "google",
+    initialPendingProvider: "steam",
   },
   globals: {
     viewport: { value: "wide", isRotated: false },
@@ -90,13 +90,13 @@ export const LoadingGoogle: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const googleBtn = canvas.getByRole("button", { name: "Entrar com Google" });
+    const steamBtn = canvas.getByRole("button", { name: "Entrar com Steam" });
     const discordBtn = canvas.getByRole("button", {
       name: "Entrar com Discord",
     });
 
-    await expect(googleBtn).toBeDisabled();
-    await expect(googleBtn).toHaveAttribute("aria-busy", "true");
+    await expect(steamBtn).toBeDisabled();
+    await expect(steamBtn).toHaveAttribute("aria-busy", "true");
     await expect(discordBtn).toBeDisabled();
     await expect(discordBtn).not.toHaveAttribute("aria-busy");
   },
@@ -122,21 +122,21 @@ export const DoubleClickAndSimultaneousGuard: Story = {
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const googleBtn = canvas.getByRole("button", { name: "Entrar com Google" });
+    const steamBtn = canvas.getByRole("button", { name: "Entrar com Steam" });
     const discordBtn = canvas.getByRole("button", {
       name: "Entrar com Discord",
     });
 
-    await userEvent.click(googleBtn);
-    await expect(googleBtn).toBeDisabled();
-    await expect(googleBtn).toHaveAttribute("aria-busy", "true");
+    await userEvent.click(steamBtn);
+    await expect(steamBtn).toBeDisabled();
+    await expect(steamBtn).toHaveAttribute("aria-busy", "true");
     await expect(discordBtn).toBeDisabled();
 
-    await userEvent.click(googleBtn, { pointerEventsCheck: 0 });
+    await userEvent.click(steamBtn, { pointerEventsCheck: 0 });
     await userEvent.click(discordBtn, { pointerEventsCheck: 0 });
 
     await expect(args.onOAuthStart).toHaveBeenCalledTimes(1);
-    await expect(args.onOAuthStart).toHaveBeenCalledWith("google");
+    await expect(args.onOAuthStart).toHaveBeenCalledWith("steam");
   },
 };
 
@@ -159,7 +159,7 @@ export const LiveLanguageToggle: Story = {
       canvas.getByText("Find your duo the simple way!"),
     ).toBeVisible();
     await expect(
-      canvas.getByRole("button", { name: "Sign in with Google" }),
+      canvas.getByRole("button", { name: "Sign in with Steam" }),
     ).toBeVisible();
     await expect(canvas.getByRole("link", { name: "Terms of use" })).toHaveAttribute(
       "href",

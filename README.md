@@ -59,12 +59,12 @@ node --test src/utils/auth/routing.test.ts src/utils/auth/middleware.test.ts
 
 | Rota | Descrição |
 | --- | --- |
-| `/` | Home Deslogada (`LoggedOutHome` com OAuth Google/Discord) quando deslogado; Home de busca quando `active`; redireciona `onboarding_required` -> `/onboarding` e `suspended` -> `/suspended` |
+| `/` | Home Deslogada (`LoggedOutHome` com OAuth Discord/Steam) quando deslogado; Home de busca quando `active`; redireciona `onboarding_required` -> `/onboarding` e `suspended` -> `/suspended` |
 | `/auth/error` | Tela de erro/cancelamento de login OAuth (`AuthErrorView`) com retry do último provedor |
 | `/suspended` | Tela de conta suspensa (`SuspendedAccountView`) com prazo dinâmico, `suporte@boraduo.com` copiável e logout |
 | `/room/[room]` | Sala de chamada |
 | `/finished` | Fim de sessão |
-| `/api/auth/start` | `GET` — inicia fluxo OAuth (`?provider=google\|discord`) e salva cookie `boraduo_last_provider` |
+| `/api/auth/start` | `GET` — inicia fluxo OAuth (`?provider=discord\|steam`) e salva cookie `boraduo_last_provider` |
 | `/api/auth/callback` | `GET` — troca código OAuth, define cookie `boraduo_session` e redireciona pelo status da sessão |
 | `/api/auth/logout` | `POST` — encerra sessão no backend (se configurado) e limpa cookies de autenticação |
 | `/api/auth/dev-session` | `POST` — endpoint exclusivo de desenvolvimento (`404` em produção) para simular sessões |

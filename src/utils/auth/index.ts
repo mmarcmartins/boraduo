@@ -11,12 +11,14 @@ export type {
   SuspensionDeadlineCopy,
 } from "./routing";
 export {
+  CannotUnlinkLastProviderError,
   DEV_ONBOARDED_TOKEN,
   createAuthClient,
   parseAuthSession,
   parseDevOutcome,
   readAuthClientConfig,
   resetDevOnboardingState,
+  resetDevProfileState,
 } from "./client";
 export type {
   AuthClient,

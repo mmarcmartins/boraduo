@@ -16,151 +16,100 @@ export type OnboardingValidationCode =
   | "age_required"
   | "age_invalid"
   | "age_too_young"
-  | "age_too_old"
-  | "discord_invalid"
-  | "steam_invalid"
-  | "contact_required";
+  | "age_too_old";
 
-const DISCORD_HANDLE_REGEX = /^(?!.*\.\.)[a-zA-Z0-9._]{2,32}(?:#\d{4})?$/;
-const STEAM_NICK_REGEX = /^[a-zA-Z0-9._-]{2,32}$/;
-const STEAM_URL_REGEX =
-  /^https?:\/\/(?:www\.)?steamcommunity\.com\/(?:id\/[a-zA-Z0-9_-]{2,32}|profiles\/\d{17})\/?$/i;
-
-export function isValidDiscordHandle(value: string): boolean {
-  return DISCORD_HANDLE_REGEX.test(value);
-}
-
-export function isValidSteamContact(value: string): boolean {
-  return STEAM_NICK_REGEX.test(value) || STEAM_URL_REGEX.test(value);
-}
-
-const optionalTrimmedString = z
-  .union([z.string(), z.undefined(), z.null()])
-  .transform((value) => {
-    if (typeof value !== "string") {
-      return undefined;
-    }
-    const trimmed = value.trim();
-    return trimmed === "" ? undefined : trimmed;
-  });
-
-export const onboardingFormSchema = z
-  .object({
-    avatarKey: z.enum(AVATAR_KEYS, {
-      errorMap: () => ({ message: "avatar_invalid" }),
-    }),
-    nickname: z
-      .string({ required_error: "nickname_required" })
-      .transform((value) => value.trim())
-      .superRefine((value, ctx) => {
-        if (value.length === 0) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "nickname_required",
-          });
-          return;
-        }
-        if (value.length < NICKNAME_MIN_LENGTH) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "nickname_too_short",
-          });
-          return;
-        }
-        if (value.length > NICKNAME_MAX_LENGTH) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "nickname_too_long",
-          });
-        }
-      }),
-    age: z
-      .union([z.number(), z.string(), z.undefined(), z.null()])
-      .superRefine((value, ctx) => {
-        if (
-          value === undefined ||
-          value === null ||
-          (typeof value === "string" && value.trim() === "")
-        ) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "age_required",
-          });
-          return;
-        }
-        if (typeof value === "string" && !/^\d+$/.test(value.trim())) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "age_invalid",
-          });
-          return;
-        }
-        const parsed =
-          typeof value === "number" ? value : Number.parseInt(value.trim(), 10);
-        if (!Number.isInteger(parsed) || Number.isNaN(parsed)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "age_invalid",
-          });
-          return;
-        }
-        if (parsed < AGE_MIN) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "age_too_young",
-          });
-          return;
-        }
-        if (parsed > AGE_MAX) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "age_too_old",
-          });
-        }
-      })
-      .transform((value) =>
-        typeof value === "number"
-          ? value
-          : Number.parseInt(String(value).trim(), 10),
-      ),
-    discord: optionalTrimmedString.superRefine((value, ctx) => {
-      if (value !== undefined && !isValidDiscordHandle(value)) {
+export const onboardingFormSchema = z.object({
+  avatarKey: z.enum(AVATAR_KEYS, {
+    errorMap: () => ({ message: "avatar_invalid" }),
+  }),
+  nickname: z
+    .string({ required_error: "nickname_required" })
+    .transform((value) => value.trim())
+    .superRefine((value, ctx) => {
+      if (value.length === 0) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "discord_invalid",
+          message: "nickname_required",
+        });
+        return;
+      }
+      if (value.length < NICKNAME_MIN_LENGTH) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "nickname_too_short",
+        });
+        return;
+      }
+      if (value.length > NICKNAME_MAX_LENGTH) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "nickname_too_long",
         });
       }
     }),
-    steam: optionalTrimmedString.superRefine((value, ctx) => {
-      if (value !== undefined && !isValidSteamContact(value)) {
+  age: z
+    .union([z.number(), z.string(), z.undefined(), z.null()])
+    .superRefine((value, ctx) => {
+      if (
+        value === undefined ||
+        value === null ||
+        (typeof value === "string" && value.trim() === "")
+      ) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: "steam_invalid",
+          message: "age_required",
+        });
+        return;
+      }
+      if (typeof value === "string" && !/^\d+$/.test(value.trim())) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "age_invalid",
+        });
+        return;
+      }
+      const parsed =
+        typeof value === "number" ? value : Number.parseInt(value.trim(), 10);
+      if (!Number.isInteger(parsed) || Number.isNaN(parsed)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "age_invalid",
+        });
+        return;
+      }
+      if (parsed < AGE_MIN) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "age_too_young",
+        });
+        return;
+      }
+      if (parsed > AGE_MAX) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "age_too_old",
         });
       }
-    }),
-  })
-  .superRefine((data, ctx) => {
-    if (!data.discord && !data.steam) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["discord"],
-        message: "contact_required",
-      });
-    }
-  });
+    })
+    .transform((value) =>
+      typeof value === "number"
+        ? value
+        : Number.parseInt(String(value).trim(), 10),
+    ),
+});
 
 export interface OnboardingFormInput {
   avatarKey: AvatarKey;
   nickname: string;
   age: string;
-  discord: string;
-  steam: string;
 }
 
 export type OnboardingParseResult =
   | { ok: true; data: OnboardingPayload }
-  | { ok: false; errors: Partial<Record<keyof OnboardingPayload, OnboardingValidationCode>> };
+  | {
+      ok: false;
+      errors: Partial<Record<keyof OnboardingPayload, OnboardingValidationCode>>;
+    };
 
 export function parseOnboardingPayload(input: unknown): OnboardingParseResult {
   const result = onboardingFormSchema.safeParse(input);
@@ -169,8 +118,6 @@ export function parseOnboardingPayload(input: unknown): OnboardingParseResult {
       avatarKey: result.data.avatarKey,
       nickname: result.data.nickname,
       age: result.data.age,
-      ...(result.data.discord ? { discord: result.data.discord } : {}),
-      ...(result.data.steam ? { steam: result.data.steam } : {}),
     };
     return { ok: true, data };
   }

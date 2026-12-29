@@ -343,7 +343,7 @@ describe("handleAuthStart", () => {
     const cookies = new MemoryCookies();
     const response = handleAuthStart({
       url: new URL(
-        "http://localhost:4402/api/auth/start?provider=google&outcome=cancelled",
+        "http://localhost:4402/api/auth/start?provider=steam&outcome=cancelled",
       ),
       cookies,
       env: DEV_ENV,
@@ -352,11 +352,11 @@ describe("handleAuthStart", () => {
     assert.equal(response.status, 302);
     assert.equal(
       response.headers.get("location"),
-      "http://localhost:4402/api/auth/callback?provider=google&error=access_denied",
+      "http://localhost:4402/api/auth/callback?provider=steam&error=access_denied",
     );
     const cookie = cookies.sets.get(AUTH_LAST_PROVIDER_COOKIE);
     assert.ok(cookie);
-    assert.equal(cookie.value, "google");
+    assert.equal(cookie.value, "steam");
     assert.equal(cookie.options?.httpOnly, true);
     assert.equal(cookie.options?.sameSite, "lax");
     assert.equal(cookie.options?.path, "/");
@@ -401,19 +401,19 @@ describe("handleAuthCallback", () => {
 
   it("redirects to /auth/error when code is missing or exchange fails", async () => {
     const missingCode = await handleAuthCallback({
-      url: new URL("http://localhost:4402/api/auth/callback?provider=google"),
+      url: new URL("http://localhost:4402/api/auth/callback?provider=steam"),
       cookies: new MemoryCookies(),
       env: DEV_ENV,
     });
     assert.equal(missingCode.status, 302);
     assert.equal(
       missingCode.headers.get("location"),
-      "/auth/error?provider=google&reason=provider_error",
+      "/auth/error?provider=steam&reason=provider_error",
     );
 
     const badCode = await handleAuthCallback({
       url: new URL(
-        "http://localhost:4402/api/auth/callback?provider=google&code=bad",
+        "http://localhost:4402/api/auth/callback?provider=steam&code=bad",
       ),
       cookies: new MemoryCookies(),
       env: DEV_ENV,
@@ -421,7 +421,7 @@ describe("handleAuthCallback", () => {
     assert.equal(badCode.status, 302);
     assert.equal(
       badCode.headers.get("location"),
-      "/auth/error?provider=google&reason=server_error",
+      "/auth/error?provider=steam&reason=server_error",
     );
   });
 
@@ -435,11 +435,11 @@ describe("handleAuthCallback", () => {
 
     for (const [code, expectedDestination] of cases) {
       const cookies = new MemoryCookies({
-        [AUTH_LAST_PROVIDER_COOKIE]: "google",
+        [AUTH_LAST_PROVIDER_COOKIE]: "steam",
       });
       const response = await handleAuthCallback({
         url: new URL(
-          `http://localhost:4402/api/auth/callback?provider=google&code=${encodeURIComponent(code)}`,
+          `http://localhost:4402/api/auth/callback?provider=steam&code=${encodeURIComponent(code)}`,
         ),
         cookies,
         env: DEV_ENV,
@@ -466,7 +466,7 @@ describe("handleAuthLogout", () => {
     let loggedOutToken: string | null = null;
     const cookies = new MemoryCookies({
       [AUTH_SESSION_COOKIE]: "token-123",
-      [AUTH_LAST_PROVIDER_COOKIE]: "google",
+      [AUTH_LAST_PROVIDER_COOKIE]: "steam",
     });
     const client: AuthClient = {
       ...createAuthClient({ adapter: "dev" }),
@@ -676,14 +676,14 @@ describe("handleOnboardingSubmit", () => {
     assert.deepEqual(await response.json(), { error: "invalid_json" });
   });
 
-  it("returns 400 with field errors on invalid payload (age 12, missing both discord and steam)", async () => {
+  it("returns 400 with field errors on invalid payload (age 12, short nickname)", async () => {
     const response = await handleOnboardingSubmit({
       request: new Request(onboardingUrl, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           avatarKey: "initials",
-          nickname: "YoungPlayer",
+          nickname: "A",
           age: 12,
         }),
       }),
@@ -698,8 +698,8 @@ describe("handleOnboardingSubmit", () => {
     assert.deepEqual(await response.json(), {
       error: "validation_error",
       fields: {
+        nickname: "nickname_too_short",
         age: "age_too_young",
-        discord: "contact_required",
       },
     });
   });
@@ -733,7 +733,6 @@ describe("handleOnboardingSubmit", () => {
     assert.equal(firstBody.session.user.tokens, 1);
     assert.equal(firstBody.session.user.name, "PlayerOne");
     assert.equal(firstBody.session.user.avatarKey, "neutral_01");
-    assert.equal(firstBody.session.user.discord, "player.one");
 
     const updatedCookie = cookies.sets.get(AUTH_SESSION_COOKIE);
     assert.ok(updatedCookie);

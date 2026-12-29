@@ -382,7 +382,7 @@ export function StripeExternalIcon({
   );
 }
 
-export function GoogleIcon({ size = 24, title, ...props }: BaseIconProps) {
+export function SteamIcon({ size = 24, title, ...props }: BaseIconProps) {
   return (
     <svg
       width={size}
@@ -402,7 +402,7 @@ export function GoogleIcon({ size = 24, title, ...props }: BaseIconProps) {
         fontWeight="700"
         fontFamily="Inter, sans-serif"
       >
-        G
+        S
       </text>
     </svg>
   );
