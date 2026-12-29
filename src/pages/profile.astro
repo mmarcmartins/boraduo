@@ -1,0 +1,22 @@
+---
+import { ProfileView } from "@organisms/ProfileView";
+import Main from "@layouts/Main.astro";
+
+const session = Astro.locals.session;
+
+if (session.status === "unauthenticated") {
+  return Astro.redirect("/", 302);
+}
+
+if (session.status === "onboarding_required") {
+  return Astro.redirect("/onboarding", 302);
+}
+
+if (session.status === "suspended") {
+  return Astro.redirect("/suspended", 302);
+}
+---
+
+<Main title="Boraduo - Meu perfil" header={false}>
+  <ProfileView client:load user={session.user} />
+</Main>
