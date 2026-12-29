@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { Button } from "@atoms/Button";
 import { CopyIcon, SecurityIcon } from "@atoms/Icons";
 import { MetaBalls } from "@atoms/MetaBalls";
@@ -8,6 +9,7 @@ import { useI18n } from "@i18n";
 import type { SuspensionInfo } from "@/types";
 import { formatSuspensionDeadline } from "@utils/auth/routing";
 import { cn } from "@utils/cn";
+import { queryClient } from "@utils/query";
 import { copyTextSafely } from "./SuspendedAccountView.utils";
 
 export const DEFAULT_SUPPORT_EMAIL = "suporte@boraduo.com";
@@ -51,9 +53,30 @@ export function SuspendedAccountView({
 }: SuspendedAccountViewProps) {
   const { locale, t } = useI18n();
   const [copied, setCopied] = useState(false);
-  const [isSigningOut, setIsSigningOut] = useState(initialSigningOut);
   const copyTimerRef = useRef<number | null>(null);
-  const signingOutRef = useRef(initialSigningOut);
+
+  const signOutMutation = useMutation(
+    {
+      mutationFn: async () => {
+        if (onSignOut) {
+          await onSignOut();
+          return;
+        }
+        try {
+          await fetch("/api/auth/logout", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { accept: "application/json" },
+          });
+        } finally {
+          window.location.assign("/");
+        }
+      },
+    },
+    queryClient,
+  );
+
+  const isSigningOut = initialSigningOut || signOutMutation.isPending;
 
   const deadlineText = formatSuspensionDeadline(
     suspension,
@@ -79,30 +102,9 @@ export function SuspendedAccountView({
     }
   };
 
-  const handleSignOut = async () => {
-    if (signingOutRef.current) return;
-    signingOutRef.current = true;
-    setIsSigningOut(true);
-
-    if (onSignOut) {
-      try {
-        await onSignOut();
-      } catch {
-        signingOutRef.current = false;
-        setIsSigningOut(false);
-      }
-      return;
-    }
-
-    try {
-      await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { accept: "application/json" },
-      });
-    } finally {
-      window.location.assign("/");
-    }
+  const handleSignOut = () => {
+    if (isSigningOut) return;
+    signOutMutation.mutate();
   };
 
   return (
