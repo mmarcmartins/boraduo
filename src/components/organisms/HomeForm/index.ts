@@ -1,1 +1,0 @@
-export { HomeForm } from "./HomeForm";

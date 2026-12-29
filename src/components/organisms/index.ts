@@ -24,8 +24,6 @@ export type { ModalProps } from "./Modal";
 export { StackedWindow } from "./StackedWindow";
 export type { StackedWindowProps } from "./StackedWindow";
 
-export { HomeForm } from "./HomeForm";
-
 export { Chat } from "./Chat";
 
 export { RoomReactive } from "./RoomReactive";
