@@ -32,6 +32,7 @@ export {
   handleAuthLogout,
   handleAuthStart,
   handleDevSession,
+  handleOnboardingSubmit,
   handleSessionMiddleware,
   resolveRequestSession,
 } from "./server";
