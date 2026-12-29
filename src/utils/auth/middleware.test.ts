@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { AuthSession } from "../../types.ts";
-import { createAuthClient, type AuthClient } from "./client.ts";
+import {
+  DEV_ONBOARDED_TOKEN,
+  createAuthClient,
+  resetDevOnboardingState,
+  type AuthClient,
+} from "./client.ts";
 import {
   AUTH_LAST_PROVIDER_COOKIE,
   AUTH_SESSION_COOKIE,
@@ -9,6 +14,7 @@ import {
   handleAuthLogout,
   handleAuthStart,
   handleDevSession,
+  handleOnboardingSubmit,
   handleSessionMiddleware,
   type CookieSetOptions,
   type CookieStore,
@@ -182,6 +188,141 @@ describe("handleSessionMiddleware", () => {
     assert.equal(response.status, 302);
     assert.equal(response.headers.get("location"), "/");
     assert.equal(locals.session.status, "active");
+  });
+
+  it("redirects onboarding_required users to /onboarding on protected routes and /suspended", async () => {
+    const blockedPaths = [
+      "/",
+      "/room/demo",
+      "/profile",
+      "/tokens",
+      "/buy",
+      "/suspended",
+    ];
+    const client = createAuthClient({ adapter: "dev" });
+
+    for (const pathname of blockedPaths) {
+      let nextCalled = false;
+      const locals: { session: AuthSession } = {
+        session: { status: "unauthenticated" },
+      };
+
+      const response = await handleSessionMiddleware({
+        url: new URL(`http://localhost:4402${pathname}`),
+        cookies: new MemoryCookies({
+          [AUTH_SESSION_COOKIE]: "dev:onboarding_required",
+        }),
+        locals,
+        getClient: () => client,
+        next: async () => {
+          nextCalled = true;
+          return new Response("ok", { status: 200 });
+        },
+        redirect: (path, status = 302) =>
+          new Response(null, { status, headers: { location: path } }),
+      });
+
+      assert.equal(nextCalled, false, `Expected redirect for ${pathname}`);
+      assert.equal(response.status, 302);
+      assert.equal(response.headers.get("location"), "/onboarding");
+      assert.equal(locals.session.status, "onboarding_required");
+    }
+  });
+
+  it("allows onboarding_required users on /onboarding, /api/onboarding, and /api/auth/logout", async () => {
+    const allowedPaths = ["/onboarding", "/api/onboarding", "/api/auth/logout"];
+    const client = createAuthClient({ adapter: "dev" });
+
+    for (const pathname of allowedPaths) {
+      let nextCalled = false;
+      const locals: { session: AuthSession } = {
+        session: { status: "unauthenticated" },
+      };
+
+      const response = await handleSessionMiddleware({
+        url: new URL(`http://localhost:4402${pathname}`),
+        cookies: new MemoryCookies({
+          [AUTH_SESSION_COOKIE]: "dev:onboarding_required",
+        }),
+        locals,
+        getClient: () => client,
+        next: async () => {
+          nextCalled = true;
+          return new Response("ok", { status: 200 });
+        },
+        redirect: (path, status = 302) =>
+          new Response(null, { status, headers: { location: path } }),
+      });
+
+      assert.equal(nextCalled, true, `Expected allow for ${pathname}`);
+      assert.equal(response.status, 200);
+      assert.equal(locals.session.status, "onboarding_required");
+    }
+  });
+
+  it("redirects active and unauthenticated users from /onboarding to /", async () => {
+    const client = createAuthClient({ adapter: "dev" });
+    const cases: Array<{ cookies: MemoryCookies; expectedStatus: AuthSession["status"] }> = [
+      {
+        cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
+        expectedStatus: "active",
+      },
+      {
+        cookies: new MemoryCookies(),
+        expectedStatus: "unauthenticated",
+      },
+    ];
+
+    for (const { cookies, expectedStatus } of cases) {
+      let nextCalled = false;
+      const locals: { session: AuthSession } = {
+        session: { status: "unauthenticated" },
+      };
+
+      const response = await handleSessionMiddleware({
+        url: new URL("http://localhost:4402/onboarding"),
+        cookies,
+        locals,
+        getClient: () => client,
+        next: async () => {
+          nextCalled = true;
+          return new Response("ok", { status: 200 });
+        },
+        redirect: (path, status = 302) =>
+          new Response(null, { status, headers: { location: path } }),
+      });
+
+      assert.equal(nextCalled, false);
+      assert.equal(response.status, 302);
+      assert.equal(response.headers.get("location"), "/");
+      assert.equal(locals.session.status, expectedStatus);
+    }
+  });
+
+  it("redirects suspended users from /onboarding to /suspended", async () => {
+    const client = createAuthClient({ adapter: "dev" });
+    let nextCalled = false;
+    const locals: { session: AuthSession } = {
+      session: { status: "unauthenticated" },
+    };
+
+    const response = await handleSessionMiddleware({
+      url: new URL("http://localhost:4402/onboarding"),
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:suspended" }),
+      locals,
+      getClient: () => client,
+      next: async () => {
+        nextCalled = true;
+        return new Response("ok", { status: 200 });
+      },
+      redirect: (path, status = 302) =>
+        new Response(null, { status, headers: { location: path } }),
+    });
+
+    assert.equal(nextCalled, false);
+    assert.equal(response.status, 302);
+    assert.equal(response.headers.get("location"), "/suspended");
+    assert.equal(locals.session.status, "suspended");
   });
 });
 
@@ -462,5 +603,194 @@ describe("handleDevSession", () => {
       env: DEV_ENV,
     });
     assert.equal(badState.status, 400);
+  });
+});
+
+describe("handleOnboardingSubmit", () => {
+  const onboardingUrl = new URL("http://localhost:4402/api/onboarding");
+  const validPayload = {
+    avatarKey: "neutral_01",
+    nickname: "PlayerOne",
+    age: 22,
+    discord: "player.one",
+  };
+
+  it("returns 401 when unauthenticated (missing or invalid session cookie)", async () => {
+    const missingCookie = await handleOnboardingSubmit({
+      request: new Request(onboardingUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      url: onboardingUrl,
+      cookies: new MemoryCookies(),
+      env: DEV_ENV,
+    });
+    assert.equal(missingCookie.status, 401);
+    assert.deepEqual(await missingCookie.json(), { error: "unauthenticated" });
+
+    const invalidToken = await handleOnboardingSubmit({
+      request: new Request(onboardingUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      url: onboardingUrl,
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "unknown-token" }),
+      env: DEV_ENV,
+    });
+    assert.equal(invalidToken.status, 401);
+    assert.deepEqual(await invalidToken.json(), { error: "unauthenticated" });
+  });
+
+  it("returns 403 when the account is suspended", async () => {
+    const response = await handleOnboardingSubmit({
+      request: new Request(onboardingUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      url: onboardingUrl,
+      cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:suspended" }),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 403);
+    assert.deepEqual(await response.json(), { error: "account_suspended" });
+  });
+
+  it("returns 400 on malformed JSON", async () => {
+    const response = await handleOnboardingSubmit({
+      request: new Request(onboardingUrl, {
+        method: "POST",
+        body: "{bad-json",
+      }),
+      url: onboardingUrl,
+      cookies: new MemoryCookies({
+        [AUTH_SESSION_COOKIE]: "dev:onboarding_required",
+      }),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: "invalid_json" });
+  });
+
+  it("returns 400 with field errors on invalid payload (age 12, missing both discord and steam)", async () => {
+    const response = await handleOnboardingSubmit({
+      request: new Request(onboardingUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          avatarKey: "initials",
+          nickname: "YoungPlayer",
+          age: 12,
+        }),
+      }),
+      url: onboardingUrl,
+      cookies: new MemoryCookies({
+        [AUTH_SESSION_COOKIE]: "dev:onboarding_required",
+      }),
+      env: DEV_ENV,
+    });
+
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), {
+      error: "validation_error",
+      fields: {
+        age: "age_too_young",
+        discord: "contact_required",
+      },
+    });
+  });
+
+  it("completes onboarding, updates session cookie to DEV_ONBOARDED_TOKEN, grants 1 token, and is idempotent on retry", async () => {
+    resetDevOnboardingState();
+    const cookies = new MemoryCookies({
+      [AUTH_SESSION_COOKIE]: "dev:onboarding_required",
+    });
+
+    const first = await handleOnboardingSubmit({
+      request: new Request(onboardingUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      url: onboardingUrl,
+      cookies,
+      env: DEV_ENV,
+    });
+
+    assert.equal(first.status, 200);
+    const firstBody = (await first.json()) as {
+      session: AuthSession;
+      tokenBonusGranted: boolean;
+    };
+    assert.equal(firstBody.tokenBonusGranted, true);
+    if (firstBody.session.status !== "active") {
+      throw new Error(`Expected active session, got ${firstBody.session.status}`);
+    }
+    assert.equal(firstBody.session.user.tokens, 1);
+    assert.equal(firstBody.session.user.name, "PlayerOne");
+    assert.equal(firstBody.session.user.avatarKey, "neutral_01");
+    assert.equal(firstBody.session.user.discord, "player.one");
+
+    const updatedCookie = cookies.sets.get(AUTH_SESSION_COOKIE);
+    assert.ok(updatedCookie);
+    assert.equal(updatedCookie.value, DEV_ONBOARDED_TOKEN);
+    assert.equal(updatedCookie.options?.httpOnly, true);
+    assert.equal(updatedCookie.options?.sameSite, "lax");
+    assert.equal(updatedCookie.options?.path, "/");
+
+    const retry = await handleOnboardingSubmit({
+      request: new Request(onboardingUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      url: onboardingUrl,
+      cookies,
+      env: DEV_ENV,
+    });
+
+    assert.equal(retry.status, 200);
+    const retryBody = (await retry.json()) as {
+      session: AuthSession;
+      tokenBonusGranted: boolean;
+    };
+    assert.equal(retryBody.tokenBonusGranted, false);
+    if (retryBody.session.status !== "active") {
+      throw new Error(`Expected active session, got ${retryBody.session.status}`);
+    }
+    assert.equal(retryBody.session.user.tokens, 1);
+  });
+
+  it("returns 502 on upstream failure without clearing the session cookie", async () => {
+    const cookies = new MemoryCookies({
+      [AUTH_SESSION_COOKIE]: "dev:onboarding_required",
+    });
+    const failingClient: AuthClient = {
+      ...createAuthClient({ adapter: "dev" }),
+      async completeOnboarding() {
+        throw new Error("upstream unavailable");
+      },
+    };
+
+    const response = await handleOnboardingSubmit({
+      request: new Request(onboardingUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(validPayload),
+      }),
+      url: onboardingUrl,
+      cookies,
+      env: DEV_ENV,
+      client: failingClient,
+    });
+
+    assert.equal(response.status, 502);
+    assert.deepEqual(await response.json(), { error: "onboarding_failed" });
+    assert.equal(cookies.get(AUTH_SESSION_COOKIE)?.value, "dev:onboarding_required");
+    assert.equal(cookies.sets.has(AUTH_SESSION_COOKIE), false);
   });
 });
