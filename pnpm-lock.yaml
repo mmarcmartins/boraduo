@@ -26,6 +26,9 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@6.2.3(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.86.0)(yaml@2.7.0))
+      '@tanstack/react-query':
+        specifier: ^5.109.0
+        version: 5.109.0(@types/react@18.3.20)(react@18.3.1)
       '@types/react':
         specifier: ^18.3.3
         version: 18.3.20
@@ -1225,6 +1228,18 @@ packages:
     resolution: {integrity: sha512-BCNiY0a1ZjdOHVqw7kyb7U72BwfMF3dfUuN+tQsLWky/J5JOI/r7abibglXfygrZhVO/3u3V+E25kkKTeMkXaQ==}
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
+
+  '@tanstack/query-core@5.109.0':
+    resolution: {integrity: sha512-D4HU6uqb2+PQfew0sr2nPJNrN3r10DNohrrlRoqaPXu8UznIt0VlIpfVRAlihfnmt3J0clIc/inD5qja5c2Weg==}
+
+  '@tanstack/react-query@5.109.0':
+    resolution: {integrity: sha512-qjyRLMe2kAm2yfoKdj+epKcQ/OcFggVDvDAr1MHxrOnoRKTx9oHqdynnVXjuIG8NsP861td1QvwD4OTesUSdwg==}
+    peerDependencies:
+      '@types/react': ^18 || ^19
+      react: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -4932,9 +4947,18 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 6.2.3(jiti@2.7.0)(lightningcss@1.33.0)(sass@1.86.0)(yaml@2.7.0)
 
+  '@tanstack/query-core@5.109.0': {}
+
+  '@tanstack/react-query@5.109.0(@types/react@18.3.20)(react@18.3.1)':
+    dependencies:
+      '@tanstack/query-core': 5.109.0
+      react: 18.3.1
+    optionalDependencies:
+      '@types/react': 18.3.20
+
   '@testing-library/dom@10.4.2':
     dependencies:
-      '@babel/code-frame': 7.26.2
+      '@babel/code-frame': 7.29.20
       '@babel/runtime': 7.29.20
       '@types/aria-query': 5.0.4
       aria-query: 5.3.0

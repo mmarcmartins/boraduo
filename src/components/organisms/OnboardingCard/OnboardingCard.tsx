@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { Button } from "@atoms/Button";
@@ -19,6 +19,7 @@ import {
   onboardingFormSchema,
   type OnboardingFormInput,
 } from "@utils/onboarding";
+import { queryClient } from "@utils/query";
 import {
   buildOnboardingDefaultValues,
   normalizeOnboardingPayload,
@@ -45,10 +46,6 @@ export function OnboardingCard({
   className,
 }: OnboardingCardProps) {
   const { t } = useI18n();
-  const [isSubmitting, setIsSubmitting] = useState(initialSubmitting);
-  const [hasServerError, setHasServerError] = useState(initialServerError);
-  const submittingRef = useRef(initialSubmitting);
-  const signingOutRef = useRef(false);
 
   const {
     control,
@@ -60,44 +57,46 @@ export function OnboardingCard({
     defaultValues: buildOnboardingDefaultValues(prefill),
   });
 
+  const submitMutation = useMutation(
+    {
+      mutationFn: async (data: OnboardingPayload) => {
+        const payload = normalizeOnboardingPayload(data);
+        if (onSubmit) {
+          await onSubmit(payload);
+          return;
+        }
+        await submitOnboardingRequest(payload);
+      },
+    },
+    queryClient,
+  );
+
+  const signOutMutation = useMutation(
+    {
+      mutationFn: async () => {
+        if (onSignOut) {
+          await onSignOut();
+          return;
+        }
+        await signOutRequest();
+      },
+    },
+    queryClient,
+  );
+
+  const isSubmitting = initialSubmitting || submitMutation.isPending;
+  const hasServerError =
+    submitMutation.isError || (initialServerError && submitMutation.isIdle);
   const liveNickname = watch("nickname");
 
-  const handleValidSubmit = async (data: OnboardingPayload) => {
-    if (submittingRef.current) return;
-    submittingRef.current = true;
-    setIsSubmitting(true);
-    setHasServerError(false);
-
-    const payload = normalizeOnboardingPayload(data);
-
-    try {
-      if (onSubmit) {
-        await onSubmit(payload);
-      } else {
-        await submitOnboardingRequest(payload);
-      }
-    } catch {
-      setHasServerError(true);
-    } finally {
-      submittingRef.current = false;
-      setIsSubmitting(false);
-    }
+  const handleValidSubmit = (data: OnboardingPayload) => {
+    if (isSubmitting) return;
+    submitMutation.mutate(data);
   };
 
-  const handleSignOut = async () => {
-    if (signingOutRef.current) return;
-    signingOutRef.current = true;
-
-    if (onSignOut) {
-      try {
-        await onSignOut();
-      } finally {
-        signingOutRef.current = false;
-      }
-      return;
-    }
-
-    await signOutRequest();
+  const handleSignOut = () => {
+    if (signOutMutation.isPending) return;
+    signOutMutation.mutate();
   };
 
   const submitForm = handleSubmit(handleValidSubmit);
