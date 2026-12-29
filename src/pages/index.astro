@@ -1,4 +1,9 @@
 ---
+import {
+  HeaderAuth,
+  type HeaderAuthBalance,
+  type HeaderAuthUser,
+} from "@organisms/HeaderAuth";
 import { HomeForm } from "@organisms/HomeForm";
 import { LoggedOutHome } from "@organisms/LoggedOutHome";
 import { MetaBalls } from "@atoms/MetaBalls";
@@ -16,15 +21,39 @@ if (session.status === "suspended") {
 }
 
 const isAuthenticated = session.status === "active";
+const activeTokens = isAuthenticated ? (session.user.tokens ?? 0) : 0;
+const headerBalance: HeaderAuthBalance =
+  isAuthenticated && activeTokens > 0
+    ? {
+        status: "active",
+        tokens: activeTokens,
+        ...(session.user.savedSeconds
+          ? { savedSeconds: session.user.savedSeconds }
+          : {}),
+      }
+    : { status: "zero" };
+const headerUser: HeaderAuthUser = isAuthenticated
+  ? {
+      nickname: session.user.name,
+      avatarVariant:
+        session.user.avatarKey === "initials" ? "initials" : "default",
+    }
+  : { nickname: "" };
 ---
 
 {
   isAuthenticated ? (
     <Main
       title="Boraduo - Home"
-      classes="h-screen justify-center items-start grid grid-rows-[auto]"
+      header={false}
+      classes="min-h-screen flex flex-col"
     >
-      <main>
+      <HeaderAuth
+        client:load
+        balance={headerBalance}
+        user={headerUser}
+      />
+      <main class="flex-1">
         <section class="grid grid-cols-[repeat(2,1fr)] gap-x-[28px] p-[40px]">
           <div class="absolute w-full h-full top-0 left-0 -z-[1] overflow-hidden">
             <MetaBalls
