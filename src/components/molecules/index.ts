@@ -44,3 +44,8 @@ export {
 } from "./BenefitList";
 
 export { LoginTipBox, type LoginTipBoxProps } from "./LoginTipBox";
+
+export {
+  AvatarSelector,
+  type AvatarSelectorProps,
+} from "./AvatarSelector";

@@ -41,3 +41,11 @@ export {
   SuspendedAccountView,
 } from "./SuspendedAccountView";
 export type { SuspendedAccountViewProps } from "./SuspendedAccountView";
+
+export {
+  OnboardingCard,
+  buildOnboardingDefaultValues,
+  normalizeOnboardingPayload,
+  resolveOnboardingFieldError,
+} from "./OnboardingCard";
+export type { OnboardingCardProps } from "./OnboardingCard";
