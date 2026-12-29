@@ -270,6 +270,53 @@ export const en: TranslationDictionary = {
     providerUnlinkedToast: "Account unlinked",
     lastProviderError: "You cannot unlink your only sign-in account.",
   },
+  home: {
+    greeting: "Ready to find your duo, {nickname}?",
+    subtitle: "Pick the games you want to play.",
+    selectedGamesLabel: "Selected ({count})",
+    minOneGameError: "Pick at least 1 game to start searching.",
+    savedTimeHint:
+      "You have {time} saved — we use it before spending a new token.",
+    zeroTokensHint:
+      "You are out of tokens — buy tokens to unlock new searches.",
+    findDuoCta: "Find duo",
+    findingDuoCta: "Preparing room...",
+    buyTokensCta: "Buy tokens",
+    reconnectSectionLabel: "Return to a room:",
+    roomCodeLabel: "Room code",
+    roomCodePlaceholder: "e.g. BD-9K4M2P",
+    joinRoomCta: "Join",
+    joiningRoomCta: "Joining...",
+    roomCodeRequiredError: "Enter a room code to reconnect.",
+    roomCodeInvalidDesktop:
+      "Invalid code or room already closed. Check it and try again.",
+    roomCodeInvalidMobile: "Invalid code or room already closed.",
+    mic: {
+      promptTitle: "Enable your microphone",
+      promptDescription: "We need it so you can talk with your duo.",
+      promptPrivacy:
+        "Your voice is never recorded. You can mute anytime.",
+      promptCancel: "Not now",
+      promptConfirm: "Allow microphone",
+      promptChecking: "Checking...",
+      blockedTitle: "Microphone blocked",
+      blockedDescription:
+        "Allow access from the lock icon next to the site address.",
+      blockedStep1: "Click or tap the lock icon in your browser bar.",
+      blockedStep2: "Change Microphone to Allow.",
+      blockedStep3: "Reload the page or try again.",
+      blockedBack: "Back",
+      blockedRetryDesktop: "Try again",
+      blockedRetryMobile: "Test again",
+      noDeviceTitle: "No microphone found",
+      noDeviceDescription:
+        "Plug in a headset or microphone and click test again.",
+      noDeviceTip:
+        "Tip: make sure the USB or audio jack cable is firmly connected.",
+      noDeviceBack: "Back",
+      noDeviceRetry: "Test again",
+    },
+  },
   showcase: {
     pageTitle: "Design System — Palette, Icons, Buttons & Headers",
     paletteBadge: "100% Original Palette",

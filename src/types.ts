@@ -70,4 +70,26 @@ export interface OnboardingResult {
   token?: string;
 }
 
+export interface GameItem {
+  id: string;
+  name: string;
+}
+
+export type MicrophoneModalState = "prompt" | "blocked" | "no_device";
+
+export type MicrophoneCheckStatus = "ready" | MicrophoneModalState;
+
+export interface QueueJoinPayload {
+  gameIds: string[];
+}
+
+export interface QueueJoinResult {
+  roomUrl: string;
+}
+
+export interface RoomReconnectResult {
+  roomCode: string;
+  roomUrl: string;
+}
+
 export type AuthStatus = AuthSession["status"];

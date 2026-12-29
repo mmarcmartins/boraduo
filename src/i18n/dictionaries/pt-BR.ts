@@ -269,6 +269,54 @@ export const ptBR = {
     providerUnlinkedToast: "Conta desvinculada",
     lastProviderError: "Não é possível desvincular a única conta de login.",
   },
+  home: {
+    greeting: "Bora achar seu duo, {nickname}?",
+    subtitle: "Escolha os jogos que você quer jogar.",
+    selectedGamesLabel: "Selecionados ({count})",
+    minOneGameError: "Escolha pelo menos 1 jogo para começar a busca.",
+    savedTimeHint:
+      "Você tem {time} guardados — usamos antes de gastar um novo token.",
+    zeroTokensHint:
+      "Seus tokens acabaram — compre tokens para liberar novas buscas.",
+    findDuoCta: "Encontrar duo",
+    findingDuoCta: "Preparando sala...",
+    buyTokensCta: "Comprar tokens",
+    reconnectSectionLabel: "Voltar para uma sala:",
+    roomCodeLabel: "Código da sala",
+    roomCodePlaceholder: "ex: BD-9K4M2P",
+    joinRoomCta: "Entrar",
+    joiningRoomCta: "Entrando...",
+    roomCodeRequiredError: "Digite o código da sala para reconectar.",
+    roomCodeInvalidDesktop:
+      "Código inválido ou sala já encerrada. Confira e tente de novo.",
+    roomCodeInvalidMobile: "Código inválido ou sala já encerrada.",
+    mic: {
+      promptTitle: "Ative seu microfone",
+      promptDescription:
+        "Precisamos dele para você conversar com seu duo.",
+      promptPrivacy:
+        "Sua voz nunca é gravada. Você pode mutar quando quiser.",
+      promptCancel: "Agora não",
+      promptConfirm: "Permitir microfone",
+      promptChecking: "Verificando...",
+      blockedTitle: "Microfone bloqueado",
+      blockedDescription:
+        "Libere o acesso no ícone de cadeado ao lado do endereço do site.",
+      blockedStep1: "Clique ou toque no cadeado na barra do navegador.",
+      blockedStep2: "Mude Microfone para Permitir.",
+      blockedStep3: "Recarregue a página ou tente de novo.",
+      blockedBack: "Voltar",
+      blockedRetryDesktop: "Tentar de novo",
+      blockedRetryMobile: "Testar de novo",
+      noDeviceTitle: "Nenhum microfone encontrado",
+      noDeviceDescription:
+        "Conecte um fone ou microfone ao seu computador e clique em testar de novo.",
+      noDeviceTip:
+        "Dica: verifique se o cabo USB ou P2 está bem encaixado.",
+      noDeviceBack: "Voltar",
+      noDeviceRetry: "Testar de novo",
+    },
+  },
   showcase: {
     pageTitle: "Design System — Paleta, Ícones, Botões e Cabeçalhos",
     paletteBadge: "100% Paleta Original",
