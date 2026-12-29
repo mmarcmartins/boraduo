@@ -1,0 +1,14 @@
+---
+import { OnboardingCard } from "@organisms/OnboardingCard";
+import Main from "@layouts/Main.astro";
+
+const session = Astro.locals.session;
+
+if (session.status !== "onboarding_required") {
+  return Astro.redirect(session.status === "suspended" ? "/suspended" : "/", 302);
+}
+---
+
+<Main title="Boraduo - Onboarding" header={false}>
+  <OnboardingCard client:load prefill={session.prefill} />
+</Main>
