@@ -1,4 +1,5 @@
 import type { AuthProvider, AuthSession } from "../../types.ts";
+import { parseOnboardingPayload } from "../onboarding/schema.ts";
 import {
   createAuthClient,
   parseDevOutcome,
@@ -283,4 +284,73 @@ export async function handleDevSession(params: {
     token,
   );
   return jsonResponse({ session }, 200);
+}
+
+export async function handleOnboardingSubmit(params: {
+  request: Request;
+  url: URL;
+  cookies: CookieStore;
+  env: AuthEnv;
+  client?: AuthClient;
+}): Promise<Response> {
+  const token = params.cookies.get(AUTH_SESSION_COOKIE)?.value;
+  if (!token) {
+    return jsonResponse({ error: "unauthenticated" }, 401);
+  }
+
+  const client =
+    params.client ?? createAuthClient(readAuthClientConfig(params.env));
+
+  let session: AuthSession;
+  try {
+    session = await client.fetchSession(token);
+  } catch {
+    return jsonResponse({ error: "onboarding_failed" }, 502);
+  }
+
+  if (session.status === "unauthenticated") {
+    return jsonResponse({ error: "unauthenticated" }, 401);
+  }
+  if (session.status === "suspended") {
+    return jsonResponse({ error: "account_suspended" }, 403);
+  }
+
+  let body: unknown;
+  try {
+    body = await params.request.json();
+  } catch {
+    return jsonResponse({ error: "invalid_json" }, 400);
+  }
+
+  const parsed = parseOnboardingPayload(body);
+  if (!parsed.ok) {
+    return jsonResponse(
+      { error: "validation_error", fields: parsed.errors },
+      400,
+    );
+  }
+
+  if (session.status === "active") {
+    return jsonResponse({ session, tokenBonusGranted: false }, 200);
+  }
+
+  try {
+    const result = await client.completeOnboarding(token, parsed.data);
+    if (result.token) {
+      params.cookies.set(
+        AUTH_SESSION_COOKIE,
+        result.token,
+        cookieOptions(params.url, SESSION_MAX_AGE_SECONDS),
+      );
+    }
+    return jsonResponse(
+      {
+        session: result.session,
+        tokenBonusGranted: result.tokenBonusGranted,
+      },
+      200,
+    );
+  } catch {
+    return jsonResponse({ error: "onboarding_failed" }, 502);
+  }
 }
