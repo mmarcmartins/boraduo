@@ -4,8 +4,6 @@ export {
   AVATAR_KEYS,
   NICKNAME_MAX_LENGTH,
   NICKNAME_MIN_LENGTH,
-  isValidDiscordHandle,
-  isValidSteamContact,
   onboardingFormSchema,
   parseOnboardingPayload,
   type OnboardingFormInput,

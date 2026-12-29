@@ -35,7 +35,6 @@ export interface AuthUser {
 
 export interface OnboardingPrefill {
   nickname?: string;
-  discord?: string;
   provider?: AuthProvider;
 }
 
@@ -43,8 +42,6 @@ export interface OnboardingPayload {
   avatarKey: AvatarKey;
   nickname: string;
   age: number;
-  discord?: string;
-  steam?: string;
 }
 
 export interface ProfileUpdatePayload extends OnboardingPayload {

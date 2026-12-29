@@ -72,8 +72,6 @@ export function parseProfileUpdatePayload(input: unknown): ProfileParseResult {
       avatarKey: result.data.avatarKey,
       nickname: result.data.nickname,
       age: result.data.age,
-      ...(result.data.discord ? { discord: result.data.discord } : {}),
-      ...(result.data.steam ? { steam: result.data.steam } : {}),
       ...(Object.keys(audioPreferences).length > 0 ? { audioPreferences } : {}),
     };
     return { ok: true, data };

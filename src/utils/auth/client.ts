@@ -234,9 +234,6 @@ function parsePrefill(value: unknown): OnboardingPrefill | undefined {
   if (typeof value.nickname === "string" && value.nickname.trim() !== "") {
     prefill.nickname = value.nickname.trim();
   }
-  if (typeof value.discord === "string" && value.discord.trim() !== "") {
-    prefill.discord = value.discord.trim();
-  }
   const provider = parseProvider(value.provider);
   if (provider) {
     prefill.provider = provider;
@@ -384,8 +381,6 @@ const devClient: AuthClient = {
       age: payload.age,
       tokens: 1,
       linkedAccounts: DEV_DEFAULT_LINKED_ACCOUNTS,
-      ...(payload.discord ? { discord: payload.discord } : {}),
-      ...(payload.steam ? { steam: payload.steam } : {}),
     };
     devCompletedSession = { user, bonusGranted: true };
     return {
@@ -404,14 +399,10 @@ const devClient: AuthClient = {
       name: payload.nickname,
       avatarKey: payload.avatarKey,
       age: payload.age,
-      discord: payload.discord,
-      steam: payload.steam,
       ...(payload.audioPreferences
         ? { audioPreferences: payload.audioPreferences }
         : {}),
     };
-    if (!payload.discord) delete user.discord;
-    if (!payload.steam) delete user.steam;
     devCompletedSession = {
       user,
       bonusGranted: devCompletedSession?.bonusGranted ?? true,
@@ -532,8 +523,6 @@ function httpClient(apiUrl: string): AuthClient {
           avatar_key: payload.avatarKey,
           nickname: payload.nickname,
           age: payload.age,
-          ...(payload.discord ? { discord: payload.discord } : {}),
-          ...(payload.steam ? { steam: payload.steam } : {}),
         }),
       });
       if (!response.ok) {
@@ -571,8 +560,6 @@ function httpClient(apiUrl: string): AuthClient {
           avatar_key: payload.avatarKey,
           nickname: payload.nickname,
           age: payload.age,
-          discord: payload.discord ?? null,
-          steam: payload.steam ?? null,
           ...(payload.audioPreferences
             ? {
                 audio_preferences: {

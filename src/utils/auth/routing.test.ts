@@ -389,7 +389,6 @@ describe("readAuthClientConfig and dev adapter", () => {
       avatarKey: "initials",
       nickname: "Feaven",
       age: 22,
-      discord: "feaven_gg",
     });
 
     assert.equal(first.tokenBonusGranted, true);
@@ -406,7 +405,6 @@ describe("readAuthClientConfig and dev adapter", () => {
       avatarKey: "neutral_01",
       nickname: "Feaven",
       age: 22,
-      discord: "feaven_gg",
     });
     assert.equal(retry.tokenBonusGranted, false);
     assert.equal(retry.session.user.tokens, 1);
@@ -416,12 +414,12 @@ describe("readAuthClientConfig and dev adapter", () => {
     const parsed = parseAuthSession({
       status: "onboarding_required",
       user: { id: "u-1", name: "Feaven" },
-      prefill: { nickname: "Feaven", discord: "feaven_gg", provider: "discord" },
+      prefill: { nickname: "Feaven", provider: "discord" },
     });
     assert.deepEqual(parsed, {
       status: "onboarding_required",
       user: { id: "u-1", name: "Feaven" },
-      prefill: { nickname: "Feaven", discord: "feaven_gg", provider: "discord" },
+      prefill: { nickname: "Feaven", provider: "discord" },
     });
 
     const activeParsed = parseAuthSession({
@@ -454,7 +452,6 @@ describe("readAuthClientConfig and dev adapter", () => {
       avatarKey: "neutral_01",
       nickname: "Updated Duo",
       age: 26,
-      discord: "updated_duo",
       audioPreferences: { inputDeviceId: "mic-1", outputDeviceId: "spk-1" },
     });
     assert.equal(updated.user.name, "Updated Duo");

@@ -676,14 +676,14 @@ describe("handleOnboardingSubmit", () => {
     assert.deepEqual(await response.json(), { error: "invalid_json" });
   });
 
-  it("returns 400 with field errors on invalid payload (age 12, missing both discord and steam)", async () => {
+  it("returns 400 with field errors on invalid payload (age 12, short nickname)", async () => {
     const response = await handleOnboardingSubmit({
       request: new Request(onboardingUrl, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           avatarKey: "initials",
-          nickname: "YoungPlayer",
+          nickname: "A",
           age: 12,
         }),
       }),
@@ -698,8 +698,8 @@ describe("handleOnboardingSubmit", () => {
     assert.deepEqual(await response.json(), {
       error: "validation_error",
       fields: {
+        nickname: "nickname_too_short",
         age: "age_too_young",
-        discord: "contact_required",
       },
     });
   });
@@ -733,7 +733,6 @@ describe("handleOnboardingSubmit", () => {
     assert.equal(firstBody.session.user.tokens, 1);
     assert.equal(firstBody.session.user.name, "PlayerOne");
     assert.equal(firstBody.session.user.avatarKey, "neutral_01");
-    assert.equal(firstBody.session.user.discord, "player.one");
 
     const updatedCookie = cookies.sets.get(AUTH_SESSION_COOKIE);
     assert.ok(updatedCookie);

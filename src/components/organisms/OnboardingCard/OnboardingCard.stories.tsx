@@ -106,7 +106,6 @@ export const PrefilledDiscord: Story = {
   args: {
     prefill: {
       nickname: "Feaven",
-      discord: "feaven_gg",
       provider: "discord",
     },
   },
@@ -117,7 +116,6 @@ export const PrefilledDiscord: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByLabelText("Apelido")).toHaveValue("Feaven");
-    await expect(canvas.getByLabelText("Discord")).toHaveValue("feaven_gg");
     await expect(canvas.getByText("FE")).toBeVisible();
   },
 };
@@ -131,7 +129,7 @@ export const ValidationErrors: Story = {
     const canvas = within(canvasElement);
 
     await userEvent.type(canvas.getByLabelText("Apelido"), "Feaven");
-    await userEvent.type(canvas.getByLabelText("Idade"), "22");
+    await userEvent.type(canvas.getByLabelText("Idade"), "12");
 
     await userEvent.click(
       canvas.getByRole("button", { name: "Começar com 1 token grátis" }),
@@ -139,7 +137,7 @@ export const ValidationErrors: Story = {
 
     await expect(
       await canvas.findByText(
-        "Informe pelo menos um contato: Discord ou Steam.",
+        "Você precisa ter pelo menos 13 anos para usar o Boraduo.",
       ),
     ).toBeVisible();
     await expect(args.onSubmit).not.toHaveBeenCalled();
@@ -147,7 +145,7 @@ export const ValidationErrors: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "EN" }));
     await expect(
       await canvas.findByText(
-        "Provide at least one contact: Discord or Steam.",
+        "You must be at least 13 years old to use Boraduo.",
       ),
     ).toBeVisible();
     await expect(canvas.getByLabelText("Nickname")).toHaveValue("Feaven");
@@ -158,7 +156,6 @@ export const Submitting: Story = {
   args: {
     prefill: {
       nickname: "Feaven",
-      discord: "feaven_gg",
       provider: "discord",
     },
     onSubmit: fn(() => new Promise<void>(() => {})),
@@ -186,7 +183,6 @@ export const Submitting: Story = {
       avatarKey: "initials",
       nickname: "Feaven",
       age: 22,
-      discord: "feaven_gg",
     });
   },
 };
@@ -195,7 +191,6 @@ export const ServerError: Story = {
   args: {
     prefill: {
       nickname: "Feaven",
-      discord: "feaven_gg",
       provider: "discord",
     },
     onSubmit: fn(async () => {
@@ -217,7 +212,6 @@ export const ServerError: Story = {
     await expect(await canvas.findByText("Algo deu errado")).toBeVisible();
     await expect(canvas.getByLabelText("Apelido")).toHaveValue("Feaven");
     await expect(canvas.getByLabelText("Idade")).toHaveValue(22);
-    await expect(canvas.getByLabelText("Discord")).toHaveValue("feaven_gg");
     await expect(args.onSubmit).toHaveBeenCalledTimes(1);
   },
 };

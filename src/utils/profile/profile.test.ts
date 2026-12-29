@@ -15,8 +15,6 @@ describe("parseProfileUpdatePayload", () => {
       avatarKey: "neutral_01",
       nickname: "  Feaven  ",
       age: "24",
-      discord: "feaven_gg",
-      steam: "https://steamcommunity.com/id/feaven_gg",
       audioInputId: "mic-1",
       audioOutputId: "spk-2",
     });
@@ -27,8 +25,6 @@ describe("parseProfileUpdatePayload", () => {
         avatarKey: "neutral_01",
         nickname: "Feaven",
         age: 24,
-        discord: "feaven_gg",
-        steam: "https://steamcommunity.com/id/feaven_gg",
         audioPreferences: {
           inputDeviceId: "mic-1",
           outputDeviceId: "spk-2",
@@ -37,19 +33,17 @@ describe("parseProfileUpdatePayload", () => {
     });
   });
 
-  it("rejects invalid age and missing contacts", () => {
+  it("rejects invalid age and short nickname", () => {
     const result = parseProfileUpdatePayload({
       avatarKey: "initials",
-      nickname: "Feaven",
+      nickname: "A",
       age: 11,
-      discord: "",
-      steam: "",
     });
     assert.deepEqual(result, {
       ok: false,
       errors: {
+        nickname: "nickname_too_short",
         age: "age_too_young",
-        discord: "contact_required",
       },
     });
   });

@@ -12,8 +12,6 @@ export function buildOnboardingDefaultValues(
     avatarKey: "initials",
     nickname: prefill?.nickname ?? "",
     age: "",
-    discord: prefill?.discord ?? "",
-    steam: "",
   };
 }
 
@@ -37,8 +35,6 @@ export function normalizeOnboardingPayload(
     avatarKey: data.avatarKey,
     nickname: data.nickname,
     age: data.age,
-    ...(data.discord ? { discord: data.discord } : {}),
-    ...(data.steam ? { steam: data.steam } : {}),
   };
 }
 

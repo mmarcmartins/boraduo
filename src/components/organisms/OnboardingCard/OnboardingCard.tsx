@@ -247,54 +247,6 @@ export function OnboardingCard({
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-4 tablet:grid-cols-2">
-              <Controller
-                name="discord"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    id="onboarding-discord"
-                    name={field.name}
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    label={t.onboarding.discordLabel}
-                    placeholder={t.onboarding.discordPlaceholder}
-                    hint={t.onboarding.discordHint}
-                    autoComplete="off"
-                    disabled={isSubmitting}
-                    error={resolveOnboardingFieldError(
-                      errors.discord?.message,
-                      t.onboarding.errors,
-                    )}
-                  />
-                )}
-              />
-
-              <Controller
-                name="steam"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    id="onboarding-steam"
-                    name={field.name}
-                    value={field.value}
-                    onChange={field.onChange}
-                    onBlur={field.onBlur}
-                    label={t.onboarding.steamLabel}
-                    placeholder={t.onboarding.steamPlaceholder}
-                    hint={t.onboarding.steamHint}
-                    autoComplete="off"
-                    disabled={isSubmitting}
-                    error={resolveOnboardingFieldError(
-                      errors.steam?.message,
-                      t.onboarding.errors,
-                    )}
-                  />
-                )}
-              />
-            </div>
-
             <div
               role="note"
               className="flex items-center gap-3 rounded-lg border border-blob bg-bg px-4 py-3 text-muted-light"
