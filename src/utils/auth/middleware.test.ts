@@ -1012,7 +1012,7 @@ describe("handleProfileProviderUnlink", () => {
     const cookies = new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" });
 
     const unlinked = await handleProfileProviderUnlink({
-      provider: "discord",
+      provider: "steam",
       cookies,
       env: DEV_ENV,
     });
@@ -1021,17 +1021,17 @@ describe("handleProfileProviderUnlink", () => {
     if (body.session.status !== "active") {
       throw new Error(`Expected active session, got ${body.session.status}`);
     }
+    const steamAccount = body.session.user.linkedAccounts?.find(
+      (account) => account.provider === "steam",
+    );
     const discordAccount = body.session.user.linkedAccounts?.find(
       (account) => account.provider === "discord",
     );
-    const googleAccount = body.session.user.linkedAccounts?.find(
-      (account) => account.provider === "google",
-    );
-    assert.equal(discordAccount?.connected, false);
-    assert.equal(googleAccount?.connected, true);
+    assert.equal(steamAccount?.connected, false);
+    assert.equal(discordAccount?.connected, true);
 
     const lastRemaining = await handleProfileProviderUnlink({
-      provider: "google",
+      provider: "discord",
       cookies,
       env: DEV_ENV,
     });
@@ -1068,7 +1068,7 @@ describe("handleProfileProviderUnlink", () => {
 describe("handleProfileProviderLink", () => {
   it("returns 400 when provider is invalid", async () => {
     const response = await handleProfileProviderLink({
-      provider: "steam",
+      provider: "google",
       cookies: new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" }),
       env: DEV_ENV,
     });
@@ -1082,13 +1082,13 @@ describe("handleProfileProviderLink", () => {
     const cookies = new MemoryCookies({ [AUTH_SESSION_COOKIE]: "dev:active" });
 
     await handleProfileProviderUnlink({
-      provider: "discord",
+      provider: "steam",
       cookies,
       env: DEV_ENV,
     });
 
     const linked = await handleProfileProviderLink({
-      provider: "discord",
+      provider: "steam",
       cookies,
       env: DEV_ENV,
     });
@@ -1097,10 +1097,10 @@ describe("handleProfileProviderLink", () => {
     if (body.session.status !== "active") {
       throw new Error(`Expected active session, got ${body.session.status}`);
     }
-    const discordAccount = body.session.user.linkedAccounts?.find(
-      (account) => account.provider === "discord",
+    const steamAccount = body.session.user.linkedAccounts?.find(
+      (account) => account.provider === "steam",
     );
-    assert.equal(discordAccount?.connected, true);
+    assert.equal(steamAccount?.connected, true);
 
     resetDevProfileState();
   });
@@ -1143,7 +1143,7 @@ describe("handleAccountDelete", () => {
     resetDevProfileState();
     const cookies = new MemoryCookies({
       [AUTH_SESSION_COOKIE]: "dev:active",
-      [AUTH_LAST_PROVIDER_COOKIE]: "google",
+      [AUTH_LAST_PROVIDER_COOKIE]: "discord",
     });
 
     const response = await handleAccountDelete({
@@ -1164,7 +1164,7 @@ describe("handleAccountDelete", () => {
   it("returns 502 on upstream failure without clearing auth cookies", async () => {
     const cookies = new MemoryCookies({
       [AUTH_SESSION_COOKIE]: "dev:active",
-      [AUTH_LAST_PROVIDER_COOKIE]: "google",
+      [AUTH_LAST_PROVIDER_COOKIE]: "discord",
     });
     const failingClient: AuthClient = {
       ...createAuthClient({ adapter: "dev" }),
@@ -1183,7 +1183,7 @@ describe("handleAccountDelete", () => {
     assert.equal(response.status, 502);
     assert.deepEqual(await response.json(), { error: "account_delete_failed" });
     assert.equal(cookies.get(AUTH_SESSION_COOKIE)?.value, "dev:active");
-    assert.equal(cookies.get(AUTH_LAST_PROVIDER_COOKIE)?.value, "google");
+    assert.equal(cookies.get(AUTH_LAST_PROVIDER_COOKIE)?.value, "discord");
     assert.equal(cookies.sets.has(AUTH_SESSION_COOKIE), false);
     assert.equal(cookies.sets.has(AUTH_LAST_PROVIDER_COOKIE), false);
   });
