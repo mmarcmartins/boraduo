@@ -4,6 +4,9 @@ import type { AuthSession, AuthUser } from "../../types.ts";
 import {
   CannotUnlinkLastProviderError,
   DEV_ONBOARDED_TOKEN,
+  InsufficientTokensError,
+  InvalidRoomCodeError,
+  RateLimitedError,
   createAuthClient,
   parseAuthSession,
   parseDevOutcome,
@@ -486,5 +489,42 @@ describe("readAuthClientConfig and dev adapter", () => {
     if (afterDelete.status === "active") {
       assert.equal(afterDelete.user.name, "Dev Duo");
     }
+  });
+
+  it("supports queue join and room reconnect with token/invalid/rate-limit errors in dev adapter", async () => {
+    const client = createAuthClient({ adapter: "dev" });
+
+    const joined = await client.startQueue("dev:active_saved", ["g1", "g2"]);
+    assert.equal(joined.roomUrl, "/room/queue?games=g1%2Cg2");
+
+    let zeroError: unknown = null;
+    try {
+      await client.startQueue("dev:active_zero", ["g1"]);
+    } catch (error) {
+      zeroError = error;
+    }
+    assert.equal(zeroError instanceof InsufficientTokensError, true);
+
+    const reconnected = await client.reconnectRoom("dev:active", " bd-9k4m2p ");
+    assert.deepEqual(reconnected, {
+      roomCode: "BD-9K4M2P",
+      roomUrl: "/room/BD-9K4M2P",
+    });
+
+    let invalidRoomError: unknown = null;
+    try {
+      await client.reconnectRoom("dev:active", "BD-CLOSED");
+    } catch (error) {
+      invalidRoomError = error;
+    }
+    assert.equal(invalidRoomError instanceof InvalidRoomCodeError, true);
+
+    let rateError: unknown = null;
+    try {
+      await client.reconnectRoom("dev:active", "BD-RATE");
+    } catch (error) {
+      rateError = error;
+    }
+    assert.equal(rateError instanceof RateLimitedError, true);
   });
 });

@@ -13,6 +13,9 @@ export type {
 export {
   CannotUnlinkLastProviderError,
   DEV_ONBOARDED_TOKEN,
+  InsufficientTokensError,
+  InvalidRoomCodeError,
+  RateLimitedError,
   createAuthClient,
   parseAuthSession,
   parseDevOutcome,

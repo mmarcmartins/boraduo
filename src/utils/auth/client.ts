@@ -10,14 +10,38 @@ import type {
   OnboardingPrefill,
   OnboardingResult,
   ProfileUpdatePayload,
+  QueueJoinResult,
+  RoomReconnectResult,
   SuspensionInfo,
 } from "../../types.ts";
+import { isValidRoomCodeFormat, normalizeRoomCode } from "../home/games.ts";
 import { canUnlinkProvider, normalizeLinkedAccounts } from "../profile/schema.ts";
 
 export class CannotUnlinkLastProviderError extends Error {
   constructor() {
     super("Cannot unlink the last connected authentication provider");
     this.name = "CannotUnlinkLastProviderError";
+  }
+}
+
+export class InsufficientTokensError extends Error {
+  constructor() {
+    super("Insufficient tokens or saved time to start search");
+    this.name = "InsufficientTokensError";
+  }
+}
+
+export class InvalidRoomCodeError extends Error {
+  constructor() {
+    super("Room code is invalid or room has ended");
+    this.name = "InvalidRoomCodeError";
+  }
+}
+
+export class RateLimitedError extends Error {
+  constructor() {
+    super("Rate limit exceeded");
+    this.name = "RateLimitedError";
   }
 }
 
@@ -33,6 +57,8 @@ export interface AuthGrant {
 export type DevSessionKey =
   | "onboarding_required"
   | "active"
+  | "active_zero"
+  | "active_saved"
   | "suspended"
   | "suspended_permanent";
 
@@ -63,6 +89,8 @@ export interface AuthClient {
     provider: AuthProvider,
   ): Promise<ActiveAuthSession>;
   deleteAccount(token: string): Promise<void>;
+  startQueue(token: string, gameIds: string[]): Promise<QueueJoinResult>;
+  reconnectRoom(token: string, roomCode: string): Promise<RoomReconnectResult>;
   logout(token: string): Promise<void>;
 }
 
@@ -91,6 +119,16 @@ const DEV_ACTIVE_USER: AuthUser = {
   discord: "dev_duo",
   linkedAccounts: DEV_DEFAULT_LINKED_ACCOUNTS,
 };
+const DEV_ACTIVE_ZERO_USER: AuthUser = {
+  ...DEV_ACTIVE_USER,
+  tokens: 0,
+  savedSeconds: 0,
+};
+const DEV_ACTIVE_SAVED_USER: AuthUser = {
+  ...DEV_ACTIVE_USER,
+  tokens: 2,
+  savedSeconds: 760,
+};
 const DEV_PREFIX = "dev:";
 export const DEV_ONBOARDED_TOKEN = "dev:onboarded";
 
@@ -114,6 +152,8 @@ const DEV_SESSIONS: Record<DevSessionKey, (now: Date) => AuthSession> = {
     prefill: { nickname: DEV_USER.name },
   }),
   active: () => ({ status: "active", user: DEV_ACTIVE_USER }),
+  active_zero: () => ({ status: "active", user: DEV_ACTIVE_ZERO_USER }),
+  active_saved: () => ({ status: "active", user: DEV_ACTIVE_SAVED_USER }),
   suspended: (now) => ({
     status: "suspended",
     user: DEV_USER,
@@ -464,6 +504,44 @@ const devClient: AuthClient = {
     }
     devCompletedSession = null;
   },
+  async startQueue(token, gameIds) {
+    const current = devSessionFromToken(token);
+    if (!current || current.status !== "active") {
+      throw new Error("Starting queue requires an active session");
+    }
+    const tokens = current.user.tokens ?? 0;
+    const savedSeconds = current.user.savedSeconds ?? 0;
+    if (tokens <= 0 && savedSeconds <= 0) {
+      throw new InsufficientTokensError();
+    }
+    if (gameIds.includes("rate-limit-test")) {
+      throw new RateLimitedError();
+    }
+    const params = new URLSearchParams({ games: gameIds.join(",") });
+    return { roomUrl: `/room/queue?${params.toString()}` };
+  },
+  async reconnectRoom(token, roomCode) {
+    const current = devSessionFromToken(token);
+    if (!current || current.status !== "active") {
+      throw new Error("Reconnecting room requires an active session");
+    }
+    const normalized = normalizeRoomCode(roomCode);
+    if (normalized === "BD-RATE" || normalized === "RATE-LIMIT") {
+      throw new RateLimitedError();
+    }
+    if (
+      !isValidRoomCodeFormat(normalized) ||
+      normalized === "BD-CLOSED" ||
+      normalized === "BD-INVALID" ||
+      normalized === "INVALID"
+    ) {
+      throw new InvalidRoomCodeError();
+    }
+    return {
+      roomCode: normalized,
+      roomUrl: `/room/${encodeURIComponent(normalized)}`,
+    };
+  },
   async logout() {},
 };
 
@@ -627,6 +705,61 @@ function httpClient(apiUrl: string): AuthClient {
       if (!response.ok && response.status !== 204) {
         throw new Error(`Delete account failed: ${response.status}`);
       }
+    },
+    async startQueue(token, gameIds) {
+      const response = await fetch(endpoint("queue/join"), {
+        method: "POST",
+        headers: {
+          ...bearer(token),
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ game_ids: gameIds }),
+      });
+      if (response.status === 402) {
+        throw new InsufficientTokensError();
+      }
+      if (response.status === 429) {
+        throw new RateLimitedError();
+      }
+      if (!response.ok) {
+        throw new Error(`Queue join failed: ${response.status}`);
+      }
+      const body: unknown = await response.json();
+      const roomUrl =
+        isRecord(body) && typeof (body.roomUrl ?? body.room_url) === "string"
+          ? String(body.roomUrl ?? body.room_url)
+          : `/room/queue?games=${encodeURIComponent(gameIds.join(","))}`;
+      return { roomUrl };
+    },
+    async reconnectRoom(token, roomCode) {
+      const normalized = normalizeRoomCode(roomCode);
+      const response = await fetch(endpoint("rooms/reconnect"), {
+        method: "POST",
+        headers: {
+          ...bearer(token),
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ room_code: normalized }),
+      });
+      if (response.status === 404 || response.status === 410) {
+        throw new InvalidRoomCodeError();
+      }
+      if (response.status === 429) {
+        throw new RateLimitedError();
+      }
+      if (!response.ok) {
+        throw new Error(`Room reconnect failed: ${response.status}`);
+      }
+      const body: unknown = await response.json();
+      const resolvedCode =
+        isRecord(body) && typeof (body.roomCode ?? body.room_code) === "string"
+          ? normalizeRoomCode(String(body.roomCode ?? body.room_code))
+          : normalized;
+      const roomUrl =
+        isRecord(body) && typeof (body.roomUrl ?? body.room_url) === "string"
+          ? String(body.roomUrl ?? body.room_url)
+          : `/room/${encodeURIComponent(resolvedCode)}`;
+      return { roomCode: resolvedCode, roomUrl };
     },
     async logout(token) {
       const response = await fetch(authEndpoint("logout"), {
