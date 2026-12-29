@@ -71,3 +71,8 @@ export {
   ProfileAccountCard,
   type ProfileAccountCardProps,
 } from "./ProfileAccountCard";
+
+export {
+  GameMultiSelect,
+  type GameMultiSelectProps,
+} from "./GameMultiSelect";
