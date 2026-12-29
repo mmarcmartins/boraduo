@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { AuthSession, AuthUser } from "../../types.ts";
 import {
+  CannotUnlinkLastProviderError,
   DEV_ONBOARDED_TOKEN,
   createAuthClient,
   parseAuthSession,
   parseDevOutcome,
   readAuthClientConfig,
   resetDevOnboardingState,
+  resetDevProfileState,
 } from "./client.ts";
 import {
   formatSuspensionDeadline,
@@ -134,6 +136,13 @@ describe("resolveRouteGuardRedirect", () => {
     for (const path of allowedPaths) {
       assert.equal(resolveRouteGuardRedirect(onboarding, path), null);
     }
+  });
+
+  it("redirects unauthenticated users from /profile to / while allowing active users", () => {
+    assert.equal(resolveRouteGuardRedirect(unauthenticated, "/profile"), "/");
+    assert.equal(resolveRouteGuardRedirect(unauthenticated, "/profile/"), "/");
+    assert.equal(resolveRouteGuardRedirect(active, "/profile"), null);
+    assert.equal(resolveRouteGuardRedirect(active, "/profile/"), null);
   });
 
   it("redirects unauthenticated and active users away from /suspended and /onboarding", () => {
@@ -434,5 +443,50 @@ describe("readAuthClientConfig and dev adapter", () => {
         savedSeconds: 120,
       },
     });
+  });
+
+  it("supports profile update, provider link/unlink with last-provider protection, and account deletion in dev adapter", async () => {
+    resetDevProfileState();
+    const client = createAuthClient({ adapter: "dev" });
+
+    const updated = await client.updateProfile("dev:active", {
+      avatarKey: "neutral_01",
+      nickname: "Updated Duo",
+      age: 26,
+      discord: "updated_duo",
+      audioPreferences: { inputDeviceId: "mic-1", outputDeviceId: "spk-1" },
+    });
+    assert.equal(updated.user.name, "Updated Duo");
+    assert.equal(updated.user.avatarKey, "neutral_01");
+    assert.equal(updated.user.age, 26);
+
+    const afterUnlink = await client.unlinkProvider("dev:active", "discord");
+    assert.equal(
+      afterUnlink.user.linkedAccounts?.find((a) => a.provider === "discord")
+        ?.connected,
+      false,
+    );
+
+    let unlinkError: unknown = null;
+    try {
+      await client.unlinkProvider("dev:active", "google");
+    } catch (error) {
+      unlinkError = error;
+    }
+    assert.equal(unlinkError instanceof CannotUnlinkLastProviderError, true);
+
+    const afterRelink = await client.linkProvider("dev:active", "discord");
+    assert.equal(
+      afterRelink.user.linkedAccounts?.find((a) => a.provider === "discord")
+        ?.connected,
+      true,
+    );
+
+    await client.deleteAccount("dev:active");
+    const afterDelete = await client.fetchSession("dev:active");
+    assert.equal(afterDelete.status, "active");
+    if (afterDelete.status === "active") {
+      assert.equal(afterDelete.user.name, "Dev Duo");
+    }
   });
 });

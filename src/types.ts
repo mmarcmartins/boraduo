@@ -8,14 +8,29 @@ export type AuthErrorCode =
   | "provider_error"
   | "server_error";
 
+export interface LinkedProviderAccount {
+  provider: AuthProvider;
+  connected: boolean;
+  identifier?: string;
+  isPrimary?: boolean;
+}
+
+export interface AudioPreferences {
+  inputDeviceId?: string;
+  outputDeviceId?: string;
+}
+
 export interface AuthUser {
   id: string;
   name: string;
   avatarKey?: AvatarKey;
+  age?: number;
   tokens?: number;
   savedSeconds?: number;
   discord?: string;
   steam?: string;
+  linkedAccounts?: LinkedProviderAccount[];
+  audioPreferences?: AudioPreferences;
 }
 
 export interface OnboardingPrefill {
@@ -30,6 +45,10 @@ export interface OnboardingPayload {
   age: number;
   discord?: string;
   steam?: string;
+}
+
+export interface ProfileUpdatePayload extends OnboardingPayload {
+  audioPreferences?: AudioPreferences;
 }
 
 export type SuspensionInfo =

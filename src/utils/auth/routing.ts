@@ -62,9 +62,22 @@ function leaveRestrictedStatusPages(pathname: string): AuthRoute | null {
   return path === "/suspended" || path === "/onboarding" ? "/" : null;
 }
 
+function guardUnauthenticatedPath(pathname: string): AuthRoute | null {
+  const path = normalizePath(pathname);
+  if (
+    path === "/suspended" ||
+    path === "/onboarding" ||
+    path === "/profile" ||
+    path.startsWith("/profile/")
+  ) {
+    return "/";
+  }
+  return null;
+}
+
 const ROUTE_GUARDS: Record<AuthStatus, (pathname: string) => AuthRoute | null> =
   {
-    unauthenticated: leaveRestrictedStatusPages,
+    unauthenticated: guardUnauthenticatedPath,
     onboarding_required: (pathname) => {
       const path = normalizePath(pathname);
       if (isProtectedAppPath(path) || path === "/suspended") {
