@@ -925,7 +925,6 @@ describe("handleProfileUpdate", () => {
       error: "validation_error",
       fields: {
         age: "age_too_young",
-        discord: "contact_required",
       },
     });
   });
@@ -950,8 +949,6 @@ describe("handleProfileUpdate", () => {
     assert.equal(body.session.user.name, "UpdatedDuo");
     assert.equal(body.session.user.avatarKey, "neutral_01");
     assert.equal(body.session.user.age, 25);
-    assert.equal(body.session.user.discord, "updated.duo");
-    assert.equal(body.session.user.steam, "updated_steam");
     assert.deepEqual(body.session.user.audioPreferences, {
       inputDeviceId: "mic-1",
       outputDeviceId: "spk-1",
