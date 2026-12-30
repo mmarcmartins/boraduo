@@ -38,6 +38,12 @@ export type RoomPartnerCardProps =
       copiedCode?: boolean;
       onCopyCode?: (code: string) => void;
       className?: string;
+    }
+  | {
+      variant: "post_block";
+      swapsRemaining: number;
+      swapsMax: number;
+      className?: string;
     };
 
 export function RoomPartnerCard(props: RoomPartnerCardProps) {
@@ -197,6 +203,54 @@ export function RoomPartnerCard(props: RoomPartnerCardProps) {
               ? t.room.hud.copied
               : t.room.stage.copyCodeAction}
           </Button>
+        </div>
+
+        <div className="h-4" aria-hidden="true" />
+      </section>
+    );
+  }
+
+  if (props.variant === "post_block") {
+    const mobileChip = t.room.safety.postBlockChipMobile
+      .replace("{remaining}", String(props.swapsRemaining))
+      .replace("{max}", String(props.swapsMax));
+
+    return (
+      <section
+        aria-label={t.room.safety.postBlockTitle}
+        className={cn(
+          "relative flex flex-col justify-between min-h-[340px] max-[768px]:min-h-[260px] p-6 max-[768px]:p-4 rounded-xl bg-surface border border-lime/70 overflow-hidden",
+          props.className,
+        )}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <StatusBadge tone="lime" dot>
+            <span className="max-[768px]:hidden">
+              {t.room.safety.postBlockChipDesktop}
+            </span>
+            <span className="hidden max-[768px]:inline">{mobileChip}</span>
+          </StatusBadge>
+        </div>
+
+        <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center py-6 max-[768px]:py-4">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-pill bg-bg border border-lime/50 text-lime">
+            <SpinnerIcon size={28} />
+          </div>
+
+          <div className="flex flex-col gap-1.5 max-w-[400px]">
+            <h2 className="m-0 font-ui text-xl font-bold text-white">
+              {t.room.safety.postBlockTitle}
+            </h2>
+            <p className="m-0 font-sans text-sm text-muted leading-[1.5]">
+              {t.room.safety.postBlockBody}
+            </p>
+          </div>
+
+          <div className="w-full max-w-[420px] px-4 py-3 rounded-lg bg-bg border border-blue/50">
+            <p className="m-0 font-ui text-xs font-semibold text-blue">
+              {t.room.safety.postBlockPausedBox}
+            </p>
+          </div>
         </div>
 
         <div className="h-4" aria-hidden="true" />

@@ -63,6 +63,9 @@ export type { ProfileFormOutput, ProfileViewProps } from "./ProfileView";
 export { MicrophoneModal } from "./MicrophoneModal";
 export type { MicrophoneModalProps } from "./MicrophoneModal";
 
+export { SafetyModal } from "./SafetyModal";
+export type { SafetyModalProps } from "./SafetyModal";
+
 export {
   LoggedInHome,
   HomeRequestError,
