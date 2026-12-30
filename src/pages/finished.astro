@@ -1,21 +1,13 @@
 ---
-import Subtitle from "@atoms/Subtitle/Subtitle.astro";
-import BlockPages from "@templates/BlockPages/BlockPages.astro";
-import { RedirectCountdown } from "@atoms/RedirectCountdown";
+import Main from "@layouts/Main.astro";
+import { FinishedView } from "@organisms/FinishedView";
+
+const session = Astro.locals.session;
+if (session.status !== "active") {
+  return Astro.redirect("/", 302);
+}
 ---
 
-<BlockPages title="Boraduo - Sessão finalizada">
-  <Subtitle subtitle="Obrigado por utilizar boraduo!" />
-  <div>
-    <img src="/images/handshake.svg" alt="obrigado" />
-  </div>
-
-  <RedirectCountdown
-    from={1}
-    to={5}
-    redirectTo="/"
-    duration={5}
-    className="count-down text-[3rem] text-white"
-    client:only
-  />
-</BlockPages>
+<Main title="Boraduo - Sessão finalizada" header={false}>
+  <FinishedView client:load user={session.user} />
+</Main>
