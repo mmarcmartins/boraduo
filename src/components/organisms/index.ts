@@ -88,3 +88,14 @@ export {
   resolveRoomGames,
 } from "./RoomExperience";
 export type { RoomExperienceProps } from "./RoomExperience";
+
+export {
+  FinishedView,
+  resolveFinishedVariant,
+  toFinishedHeaderBalance,
+  toFinishedHeaderUser,
+} from "./FinishedView";
+export type {
+  FinishedViewProps,
+  FinishedViewVariant,
+} from "./FinishedView";
