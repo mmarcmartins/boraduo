@@ -1,0 +1,11 @@
+---
+import Main from "@layouts/Main.astro";
+import { TermsView } from "@organisms/TermsView";
+
+const session = Astro.locals?.session;
+const user = session?.status === "active" ? session.user : null;
+---
+
+<Main title="Boraduo - Termos de uso" header={false}>
+  <TermsView client:load user={user} />
+</Main>
