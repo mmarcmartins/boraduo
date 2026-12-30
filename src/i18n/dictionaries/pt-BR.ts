@@ -130,6 +130,47 @@ export const ptBR = {
       reportPendingToast:
         "Fluxo de denúncia e bloqueio será conectado na próxima etapa.",
     },
+    safety: {
+      tabReport: "Denunciar jogador",
+      tabBlock: "Bloquear jogador",
+      reportTitle: "Denunciar jogador",
+      reportSubtitle:
+        "Bloqueamos na hora, trocamos seu duo e nossa equipe analisa.",
+      reasonsLabel: "Motivo da denúncia",
+      reasons: {
+        offense_disrespect: "Ofensas ou desrespeito",
+        harassment_inappropriate: "Assédio ou fala imprópria",
+        spam_promotion: "Spam ou divulgação",
+        wrong_age_bracket: "Faixa etária incorreta",
+        other: "Outro motivo",
+      },
+      detailsLabel: "Quer contar o que aconteceu? (opcional)",
+      detailsPlaceholder: "Descreva brevemente o ocorrido...",
+      leaveAfterLabel: "Prefiro sair da sala em vez de buscar outro duo",
+      cancelAction: "Cancelar",
+      submitReportAction: "Enviar denúncia",
+      submittingReportAction: "Enviando denúncia...",
+      blockTitle: "Bloquear {nickname}?",
+      blockDescription:
+        "Vocês não vão se encontrar de novo e vamos buscar outro duo para você.",
+      confirmBlockAction: "Bloquear jogador",
+      blockingAction: "Bloqueando...",
+      toastReportSent:
+        "✓ Denúncia enviada. Bloqueamos essa pessoa e estamos buscando outro duo.",
+      toastPlayerBlocked:
+        "✓ Jogador bloqueado. Buscando outro duo para você.",
+      postBlockBanner:
+        "Usuário bloqueado. Buscando outro duo pra você sem custo.",
+      postBlockChipDesktop: "Troca grátis • Não descontou do seu limite",
+      postBlockChipMobile: "Troca grátis • {remaining}/{max} mantidas",
+      postBlockTitle: "Procurando outro duo pra você...",
+      postBlockBody:
+        "Bloqueamos o jogador anterior — vocês nunca mais serão pareados.",
+      postBlockPausedBox:
+        "Seu tempo está pausado enquanto conectamos alguém novo.",
+      postBlockFooter:
+        "Suas {remaining}/{max} trocas foram mantidas • O próximo duo entra direto nesta sala",
+    },
   },
   forms: {
     searchPlaceholder: "Buscar jogos...",
