@@ -8,6 +8,7 @@ import { RoomSelfCard } from "@molecules/RoomSelfCard";
 import { SystemAlert } from "@molecules/SystemAlert";
 import { RoomControlBar } from "@organisms/RoomControlBar";
 import { RoomHUD } from "@organisms/RoomHUD";
+import { SafetyModal } from "@organisms/SafetyModal";
 import { useI18n } from "@i18n";
 import type {
   AuthUser,
@@ -15,6 +16,8 @@ import type {
   RoomDeviceSnapshot,
   RoomSessionState,
   RoomTransport,
+  SafetyActionKind,
+  SafetyReportPayload,
 } from "@/types";
 import { cn } from "@utils/cn";
 import { queryClient } from "@utils/query";
@@ -45,10 +48,12 @@ export interface RoomExperienceProps {
   games?: GameItem[];
   transport?: RoomTransport;
   initialStateOverride?: Partial<RoomSessionState>;
+  initialSafetyModalMode?: SafetyActionKind | null;
   disableAutoConnect?: boolean;
   defaultShowCameraTooltip?: boolean;
   onNavigateHome?: () => void;
   onNavigateFinished?: () => void;
+  onNavigateSuspended?: () => void;
   onReportBlock?: (partnerId: string) => void;
   className?: string;
 }
@@ -67,10 +72,12 @@ export function RoomExperience({
   games,
   transport: providedTransport,
   initialStateOverride,
+  initialSafetyModalMode = null,
   disableAutoConnect = false,
   defaultShowCameraTooltip = false,
   onNavigateHome,
   onNavigateFinished,
+  onNavigateSuspended,
   onReportBlock,
   className,
 }: RoomExperienceProps) {
@@ -115,6 +122,8 @@ export function RoomExperience({
     SYSTEM_DEFAULT_DEVICE_ID,
   );
   const [copiedDisconnectCode, setCopiedDisconnectCode] = useState(false);
+  const [safetyModalMode, setSafetyModalMode] =
+    useState<SafetyActionKind | null>(initialSafetyModalMode);
 
   const navigateHome = () => {
     if (onNavigateHome) {
@@ -136,6 +145,16 @@ export function RoomExperience({
     }
   };
 
+  const navigateSuspended = () => {
+    if (onNavigateSuspended) {
+      onNavigateSuspended();
+      return;
+    }
+    if (typeof window !== "undefined") {
+      window.location.assign("/suspended");
+    }
+  };
+
   // eslint-disable-next-line no-restricted-syntax -- subscribe to external RoomTransport signaling stream and clean up media tracks on unmount
   useEffect(() => {
     if (disableAutoConnect) {
@@ -144,6 +163,10 @@ export function RoomExperience({
     const disconnect = transportRef.current!.connect((event) => {
       dispatch(event);
       if (event.type === "call:ended" && event.reason === "timeout") {
+        navigateFinished();
+      } else if (event.type === "account:suspended") {
+        navigateSuspended();
+      } else if (event.type === "safety:blocked_ack" && event.leaveAfter) {
         navigateFinished();
       }
     });
@@ -271,6 +294,34 @@ export function RoomExperience({
     queryClient,
   );
 
+  const reportMutation = useMutation(
+    {
+      mutationFn: async (payload: SafetyReportPayload) => {
+        await transportRef.current!.send({ type: "safety:report", payload });
+        setSafetyModalMode(null);
+        showSuccessToast(t.room.safety.toastReportSent, "safety-report-sent");
+      },
+    },
+    queryClient,
+  );
+
+  const blockMutation = useMutation(
+    {
+      mutationFn: async (partnerId: string) => {
+        await transportRef.current!.send({
+          type: "safety:block",
+          payload: { partnerId },
+        });
+        setSafetyModalMode(null);
+        showSuccessToast(
+          t.room.safety.toastPlayerBlocked,
+          "safety-player-blocked",
+        );
+      },
+    },
+    queryClient,
+  );
+
   const handleToggleDevices = () => {
     const nextOpen = !devicesOpen;
     setDevicesOpen(nextOpen);
@@ -294,9 +345,8 @@ export function RoomExperience({
   const handleReportBlock = () => {
     if (onReportBlock && state.partner) {
       onReportBlock(state.partner.id);
-      return;
     }
-    showSuccessToast(t.room.stage.reportPendingToast, "room-report-pending");
+    setSafetyModalMode("report");
   };
 
   const elapsedLabel = formatRoomCountdown(state.remainingSeconds);
@@ -344,6 +394,16 @@ export function RoomExperience({
       <main className="flex-1 w-full max-w-[1440px] mx-auto px-6 py-5 max-[768px]:px-3 max-[768px]:py-3 flex flex-col gap-4">
         {state.matchStatus === "matched" && state.matchedContacts && (
           <RoomMatchBanner contacts={state.matchedContacts} />
+        )}
+
+        {state.phase === "post_block" && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center justify-center px-5 py-3 rounded-xl bg-surface border border-lime/70 font-ui text-sm font-semibold text-lime text-center"
+          >
+            {t.room.safety.postBlockBanner}
+          </div>
         )}
 
         {state.audioQuality === "unstable" && !connectionLost && (
@@ -420,6 +480,14 @@ export function RoomExperience({
                 onCopyCode={handleCopyCode}
               />
             )}
+
+            {state.phase === "post_block" && (
+              <RoomPartnerCard
+                variant="post_block"
+                swapsRemaining={state.swapsRemaining}
+                swapsMax={state.swapsMax}
+              />
+            )}
           </div>
         )}
 
@@ -443,11 +511,15 @@ export function RoomExperience({
             )}
 
             <p className="m-0 text-center font-sans text-xs text-muted">
-              {state.phase === "searching"
-                ? t.room.stage.cancelNoCostFooter
-                : state.tokenConsumed
-                  ? t.room.stage.likeNoteAfter
-                  : t.room.stage.likeNoteBefore}
+              {state.phase === "post_block"
+                ? t.room.safety.postBlockFooter
+                    .replace("{remaining}", String(state.swapsRemaining))
+                    .replace("{max}", String(state.swapsMax))
+                : state.phase === "searching"
+                  ? t.room.stage.cancelNoCostFooter
+                  : state.tokenConsumed
+                    ? t.room.stage.likeNoteAfter
+                    : t.room.stage.likeNoteBefore}
             </p>
 
             <RoomControlBar
@@ -474,6 +546,16 @@ export function RoomExperience({
           </div>
         )}
       </main>
+
+      <SafetyModal
+        open={safetyModalMode !== null}
+        partner={state.partner}
+        initialMode={safetyModalMode ?? "report"}
+        submitting={reportMutation.isPending || blockMutation.isPending}
+        onClose={() => setSafetyModalMode(null)}
+        onSubmitReport={(payload) => reportMutation.mutate(payload)}
+        onConfirmBlock={(partnerId) => blockMutation.mutate(partnerId)}
+      />
     </div>
   );
 }

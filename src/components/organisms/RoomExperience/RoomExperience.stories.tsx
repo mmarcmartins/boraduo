@@ -242,3 +242,85 @@ export const EnglishLocale: Story = {
     },
   },
 };
+
+export const SafetyReportModal: Story = {
+  args: {
+    initialSafetyModalMode: "report",
+    initialStateOverride: {
+      phase: "active",
+      roomCode: "BD-9K4M2P",
+      sharedGames: [SAMPLE_GAMES[0]],
+      partner: ACTIVE_PARTNER,
+      remainingSeconds: 1122,
+      timerRunning: true,
+      webrtcConnected: true,
+      swapsRemaining: 7,
+    },
+  },
+};
+
+export const SafetyBlockModal: Story = {
+  args: {
+    initialSafetyModalMode: "block",
+    initialStateOverride: {
+      phase: "active",
+      roomCode: "BD-9K4M2P",
+      sharedGames: [SAMPLE_GAMES[0]],
+      partner: ACTIVE_PARTNER,
+      remainingSeconds: 1122,
+      timerRunning: true,
+      webrtcConnected: true,
+      swapsRemaining: 7,
+    },
+  },
+};
+
+export const PostBlockFlow11B: Story = {
+  args: {
+    initialStateOverride: {
+      phase: "post_block",
+      remainingSeconds: 1122,
+      timerRunning: false,
+      swapsRemaining: 7,
+      swapsMax: 10,
+      lastSafetyAction: "block",
+    },
+  },
+};
+
+export const MobileSafetyReportModal: Story = {
+  globals: {
+    viewport: { value: "mobile", isRotated: false },
+    locale: "pt-BR",
+  },
+  args: {
+    initialSafetyModalMode: "report",
+    initialStateOverride: {
+      phase: "active",
+      roomCode: "BD-9K4M2P",
+      sharedGames: [SAMPLE_GAMES[0]],
+      partner: ACTIVE_PARTNER,
+      remainingSeconds: 1122,
+      timerRunning: true,
+      webrtcConnected: true,
+      swapsRemaining: 7,
+    },
+  },
+};
+
+export const MobilePostBlockFlow11B: Story = {
+  globals: {
+    viewport: { value: "mobile", isRotated: false },
+    locale: "pt-BR",
+  },
+  args: {
+    initialStateOverride: {
+      phase: "post_block",
+      remainingSeconds: 1122,
+      timerRunning: false,
+      swapsRemaining: 7,
+      swapsMax: 10,
+      lastSafetyAction: "block",
+    },
+  },
+};
