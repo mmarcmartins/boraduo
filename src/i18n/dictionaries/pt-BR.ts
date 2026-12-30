@@ -131,6 +131,48 @@ export const ptBR = {
         "Fluxo de denúncia e bloqueio será conectado na próxima etapa.",
     },
   },
+  globalErrors: {
+    notFound: {
+      badge: "Erro 404",
+      title: "Página não encontrada",
+      description:
+        "Parece que você se perdeu no mapa. Vamos voltar para a base!",
+      backHome: "Voltar para o início",
+      mageAlt: "Mago pixelado do Boraduo",
+    },
+    serverError: {
+      badge: "Erro 500",
+      title: "Algo deu errado por aqui",
+      description:
+        "Nossos servidores tropeçaram por um instante. Seus tokens e tempo continuam seguros.",
+      retryAction: "Tentar novamente",
+      backHome: "Voltar para o início",
+      hintDesktop:
+        "Se o problema persistir, aguarde alguns instantes e tente de novo.",
+      hintMobile: "Aguarde alguns instantes e tente de novo.",
+    },
+  },
+  terms: {
+    badge: "Termos e Privacidade",
+    title: "Termos de uso do Boraduo",
+    subtitle:
+      "Regras transparentes sobre privacidade, faixa etária, tokens e convivência na comunidade.",
+    backHome: "Voltar para o início",
+    sections: {
+      privacyTitle: "1. Privacidade e LGPD",
+      privacyBody:
+        "Nenhuma chamada de voz ou vídeo é gravada pelo Boraduo. Seus contatos vinculados (Discord e Steam) permanecem ocultos e só são revelados de forma efêmera quando ocorre match mútuo na sala, sendo descartados ao encerrar a chamada.",
+      ageTitle: "2. Faixas etárias e segurança de menores",
+      ageBody:
+        "O pareamento separa estritamente menores de 18 anos (-18 apenas com -18) e adultos (+18 apenas com +18). Em salas -18, a comunicação é exclusivamente por voz com avatar neutro e o uso de câmera é bloqueado no servidor.",
+      tokensTitle: "3. Tokens, tempo guardado e Stripe Checkout",
+      tokensBody:
+        "Cada token oferece 20 minutos de chamada e até 10 trocas. Se você sair sem curtir, o tempo restante fica guardado sem validade. Ao curtir um duo, o token é consumido definitivamente para aquela chamada. Todos os pagamentos são processados pelo Stripe Hosted Checkout sem armazenar dados de cartão no Boraduo.",
+      communityTitle: "4. Diretrizes da comunidade e suporte",
+      communityBody:
+        "Ofensas, assédio, spam ou declaração falsa de idade resultam em bloqueio imediato e podem levar à suspensão temporária ou permanente da conta. Para recursos ou dúvidas, fale com nossa equipe em",
+    },
+  },
   forms: {
     searchPlaceholder: "Buscar jogos...",
     removeChipAria: "Remover",

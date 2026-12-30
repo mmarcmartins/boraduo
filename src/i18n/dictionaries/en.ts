@@ -133,6 +133,48 @@ export const en: TranslationDictionary = {
         "Report and block flow will be wired in the next epic.",
     },
   },
+  globalErrors: {
+    notFound: {
+      badge: "404 Error",
+      title: "Page not found",
+      description:
+        "Looks like you wandered off the map. Let's head back to base!",
+      backHome: "Back to home",
+      mageAlt: "Boraduo pixel mage illustration",
+    },
+    serverError: {
+      badge: "500 Error",
+      title: "Something went wrong here",
+      description:
+        "Our servers stumbled for a moment. Your tokens and saved time remain safe.",
+      retryAction: "Try again",
+      backHome: "Back to home",
+      hintDesktop:
+        "If the issue persists, wait a few moments and try again.",
+      hintMobile: "Wait a few moments and try again.",
+    },
+  },
+  terms: {
+    badge: "Terms & Privacy",
+    title: "Boraduo Terms of Use",
+    subtitle:
+      "Clear rules on privacy, age brackets, tokens, and community conduct.",
+    backHome: "Back to home",
+    sections: {
+      privacyTitle: "1. Privacy & Data Protection",
+      privacyBody:
+        "Boraduo never records voice or video calls. Your linked accounts (Discord and Steam) stay hidden and are only revealed ephemerally upon a mutual match inside the room, then discarded as soon as the call ends.",
+      ageTitle: "2. Age brackets & minor safety",
+      ageBody:
+        "Matchmaking strictly separates users under 18 (under-18 only with under-18) from adults (18+ only with 18+). In under-18 rooms, calls are voice-only with neutral avatars and camera access is blocked server-side.",
+      tokensTitle: "3. Tokens, saved time & Stripe Checkout",
+      tokensBody:
+        "Each token provides 20 minutes of call time and up to 10 swaps. Leaving without liking saves your remaining time indefinitely. Liking a duo assigns that token permanently to the current call. All payments are processed by Stripe Hosted Checkout without storing card details on Boraduo.",
+      communityTitle: "4. Community guidelines & support",
+      communityBody:
+        "Insults, harassment, spam, or misrepresenting your age lead to immediate blocking and may result in temporary or permanent account suspension. For appeals or questions, contact our team at",
+    },
+  },
   forms: {
     searchPlaceholder: "Search games...",
     removeChipAria: "Remove",
