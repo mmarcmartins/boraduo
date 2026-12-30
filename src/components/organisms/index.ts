@@ -88,3 +88,13 @@ export {
   resolveRoomGames,
 } from "./RoomExperience";
 export type { RoomExperienceProps } from "./RoomExperience";
+
+export {
+  TokensWalletView,
+  WALLET_SUPPORT_EMAIL,
+  fetchWalletPageRequest,
+  resolveLedgerCopy,
+  toWalletHeaderBalance,
+  toWalletHeaderUser,
+} from "./TokensWalletView";
+export type { TokensWalletViewProps } from "./TokensWalletView";
