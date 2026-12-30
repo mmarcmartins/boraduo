@@ -37,6 +37,8 @@ export {
   handleAuthCallback,
   handleAuthLogout,
   handleAuthStart,
+  handleBillingCheckout,
+  handleBillingOrderStatus,
   handleDevSession,
   handleOnboardingSubmit,
   handleProfileProviderLink,

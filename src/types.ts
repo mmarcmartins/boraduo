@@ -200,4 +200,30 @@ export interface RoomDeviceSnapshot {
   supportsOutputSelection: boolean;
 }
 
+export type TokenPackId = "pack_1" | "pack_3" | "pack_10";
+
+export interface TokenPack {
+  id: TokenPackId;
+  tokens: number;
+  priceCentsBrl: number;
+  totalMinutes: number;
+  maxSwaps: number;
+  badge?: "popular" | "best_value";
+}
+
+export interface CheckoutSessionResult {
+  orderId: string;
+  checkoutUrl: string;
+}
+
+export type StripeOrderStatus = "pending" | "paid" | "failed" | "cancelled";
+
+export interface StripeOrderStatusResult {
+  orderId: string;
+  status: StripeOrderStatus;
+  tokensAdded: number;
+  tokenBalance: number;
+  savedSeconds: number;
+}
+
 export type AuthStatus = AuthSession["status"];
