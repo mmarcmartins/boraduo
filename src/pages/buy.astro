@@ -1,0 +1,21 @@
+---
+import Main from "@layouts/Main.astro";
+import { BuyTokensView } from "@organisms/BuyTokensView";
+import { parseStripeReturnParams } from "@utils/billing";
+
+const session = Astro.locals.session;
+if (session.status !== "active") {
+  return Astro.redirect("/", 302);
+}
+
+const returnParams = parseStripeReturnParams(Astro.url.searchParams);
+---
+
+<Main title="Boraduo - Comprar tokens" header={false}>
+  <BuyTokensView
+    client:load
+    user={session.user}
+    initialOrderId={returnParams.orderId}
+    initialReturnStatus={returnParams.initialStatus}
+  />
+</Main>
