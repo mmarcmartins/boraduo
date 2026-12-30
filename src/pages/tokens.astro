@@ -1,0 +1,13 @@
+---
+import Main from "@layouts/Main.astro";
+import { TokensWalletView } from "@organisms/TokensWalletView";
+
+const session = Astro.locals.session;
+if (session.status !== "active") {
+  return Astro.redirect("/", 302);
+}
+---
+
+<Main title="Boraduo - Meus tokens" header={false}>
+  <TokensWalletView client:load user={session.user} />
+</Main>
