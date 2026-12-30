@@ -13,6 +13,8 @@ import type {
   QueueJoinResult,
   RoomReconnectResult,
   SuspensionInfo,
+  TokenLedgerEntry,
+  WalletPageResponse,
 } from "../../types.ts";
 import { isValidRoomCodeFormat, normalizeRoomCode } from "../home/games.ts";
 import { canUnlinkProvider, normalizeLinkedAccounts } from "../profile/schema.ts";
@@ -91,6 +93,7 @@ export interface AuthClient {
   deleteAccount(token: string): Promise<void>;
   startQueue(token: string, gameIds: string[]): Promise<QueueJoinResult>;
   reconnectRoom(token: string, roomCode: string): Promise<RoomReconnectResult>;
+  fetchWallet(token: string, cursor?: string | null): Promise<WalletPageResponse>;
   logout(token: string): Promise<void>;
 }
 
@@ -542,6 +545,86 @@ const devClient: AuthClient = {
       roomUrl: `/room/${encodeURIComponent(normalized)}`,
     };
   },
+  async fetchWallet(token, cursor) {
+    const current = devSessionFromToken(token);
+    if (!current || current.status !== "active") {
+      throw new Error("Wallet lookup requires an active session");
+    }
+    const tokenBalance = current.user.tokens ?? 0;
+    const savedSeconds = current.user.savedSeconds ?? 0;
+    const now = Date.now();
+    const page1: TokenLedgerEntry[] =
+      token === "dev:active_zero"
+        ? [
+            {
+              id: "led-zero-1",
+              type: "session_consume",
+              delta: -1,
+              gameName: "Valorant",
+              createdAtIso: new Date(now - 2 * 60 * 60 * 1000).toISOString(),
+            },
+            {
+              id: "led-zero-2",
+              type: "signup_bonus",
+              delta: 1,
+              createdAtIso: new Date(now - 3 * DAY_MS).toISOString(),
+            },
+          ]
+        : [
+            {
+              id: "led-1",
+              type: "purchase",
+              delta: 3,
+              paymentMethod: "Stripe • Cartão",
+              createdAtIso: new Date(now - 2 * 60 * 60 * 1000).toISOString(),
+            },
+            {
+              id: "led-2",
+              type: "session_consume",
+              delta: -1,
+              gameName: "Valorant",
+              createdAtIso: new Date(now - DAY_MS).toISOString(),
+            },
+            {
+              id: "led-3",
+              type: "refund",
+              delta: 1,
+              createdAtIso: new Date(now - 2 * DAY_MS).toISOString(),
+            },
+            {
+              id: "led-4",
+              type: "signup_bonus",
+              delta: 1,
+              createdAtIso: new Date(now - 5 * DAY_MS).toISOString(),
+            },
+          ];
+
+    const page2: TokenLedgerEntry[] = [
+      {
+        id: "led-5",
+        type: "admin_adjustment",
+        delta: 1,
+        subtitle: "Ajuste de suporte",
+        createdAtIso: new Date(now - 10 * DAY_MS).toISOString(),
+      },
+    ];
+
+    if (cursor === "page2") {
+      return {
+        tokenBalance,
+        savedSeconds,
+        entries: page2,
+        nextCursor: null,
+      };
+    }
+
+    return {
+      tokenBalance,
+      savedSeconds,
+      entries: page1,
+      nextCursor: token === "dev:active_zero" ? null : "page2",
+    };
+  },
   async logout() {},
 };
 
@@ -760,6 +843,38 @@ function httpClient(apiUrl: string): AuthClient {
           ? String(body.roomUrl ?? body.room_url)
           : `/room/${encodeURIComponent(resolvedCode)}`;
       return { roomCode: resolvedCode, roomUrl };
+    },
+    async fetchWallet(token, cursor) {
+      const url = endpoint("wallet");
+      if (cursor) {
+        url.searchParams.set("cursor", cursor);
+      }
+      const response = await fetch(url, {
+        headers: bearer(token),
+      });
+      if (!response.ok) {
+        throw new Error(`Wallet lookup failed: ${response.status}`);
+      }
+      const body: unknown = await response.json();
+      if (!isRecord(body)) {
+        throw new Error("Wallet lookup returned an invalid payload");
+      }
+      const tokenBalance =
+        typeof (body.tokenBalance ?? body.token_balance) === "number"
+          ? Number(body.tokenBalance ?? body.token_balance)
+          : 0;
+      const savedSeconds =
+        typeof (body.savedSeconds ?? body.saved_seconds) === "number"
+          ? Number(body.savedSeconds ?? body.saved_seconds)
+          : 0;
+      const entries = Array.isArray(body.entries)
+        ? (body.entries as TokenLedgerEntry[])
+        : [];
+      const nextCursor =
+        typeof (body.nextCursor ?? body.next_cursor) === "string"
+          ? String(body.nextCursor ?? body.next_cursor)
+          : null;
+      return { tokenBalance, savedSeconds, entries, nextCursor };
     },
     async logout(token) {
       const response = await fetch(authEndpoint("logout"), {

@@ -200,4 +200,29 @@ export interface RoomDeviceSnapshot {
   supportsOutputSelection: boolean;
 }
 
+export type TokenLedgerEntryType =
+  | "purchase"
+  | "session_consume"
+  | "signup_bonus"
+  | "refund"
+  | "admin_adjustment";
+
+export interface TokenLedgerEntry {
+  id: string;
+  type: TokenLedgerEntryType;
+  delta: number;
+  titleKey?: string;
+  subtitle?: string;
+  gameName?: string;
+  paymentMethod?: string;
+  createdAtIso: string;
+}
+
+export interface WalletPageResponse {
+  tokenBalance: number;
+  savedSeconds: number;
+  entries: TokenLedgerEntry[];
+  nextCursor: string | null;
+}
+
 export type AuthStatus = AuthSession["status"];

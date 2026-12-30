@@ -674,3 +674,28 @@ export async function handleRoomReconnect(params: {
     return jsonResponse({ error: "room_reconnect_failed" }, 502);
   }
 }
+
+export async function handleWalletGet(params: {
+  url: URL;
+  cookies: CookieStore;
+  env: AuthEnv;
+  client?: AuthClient;
+}): Promise<Response> {
+  const auth = await requireActiveSession({
+    cookies: params.cookies,
+    env: params.env,
+    client: params.client,
+    upstreamErrorCode: "wallet_lookup_failed",
+  });
+  if (!auth.ok) {
+    return auth.response;
+  }
+
+  const cursor = params.url.searchParams.get("cursor");
+  try {
+    const wallet = await auth.client.fetchWallet(auth.token, cursor);
+    return jsonResponse(wallet, 200);
+  } catch {
+    return jsonResponse({ error: "wallet_lookup_failed" }, 502);
+  }
+}
