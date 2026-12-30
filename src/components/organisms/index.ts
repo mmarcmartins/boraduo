@@ -88,3 +88,19 @@ export {
   resolveRoomGames,
 } from "./RoomExperience";
 export type { RoomExperienceProps } from "./RoomExperience";
+
+export {
+  NotFoundView,
+  toGlobalHeaderBalance,
+  toGlobalHeaderUser,
+} from "./NotFoundView";
+export type { NotFoundViewProps } from "./NotFoundView";
+
+export { ServerErrorView, GlobalErrorBoundary } from "./ServerErrorView";
+export type {
+  ServerErrorViewProps,
+  GlobalErrorBoundaryProps,
+} from "./ServerErrorView";
+
+export { TermsView, TERMS_SUPPORT_EMAIL } from "./TermsView";
+export type { TermsViewProps } from "./TermsView";
