@@ -31,7 +31,7 @@ const POST_AUTH_DESTINATIONS: Record<AuthStatus, AuthRoute> = {
   suspended: "/suspended",
 };
 
-const PROTECTED_PREFIXES = ["/room", "/profile", "/tokens", "/buy"];
+const PROTECTED_PREFIXES = ["/room", "/profile", "/tokens", "/buy", "/finished"];
 
 const SUSPENSION_TIME_ZONE = "America/Sao_Paulo";
 
@@ -70,7 +70,9 @@ function guardUnauthenticatedPath(pathname: string): AuthRoute | null {
     path === "/profile" ||
     path.startsWith("/profile/") ||
     path === "/room" ||
-    path.startsWith("/room/")
+    path.startsWith("/room/") ||
+    path === "/finished" ||
+    path.startsWith("/finished/")
   ) {
     return "/";
   }

@@ -133,6 +133,16 @@ export const en: TranslationDictionary = {
         "Report and block flow will be wired in the next epic.",
     },
   },
+  finished: {
+    title: "Thanks for playing together!",
+    subtitleAvailable: "Hope you found a great duo.",
+    subtitleZeroTokens:
+      "Your token was used on this call. Add new tokens whenever you want to find another duo.",
+    findAnotherDuo: "Find another duo",
+    buyTokens: "Buy tokens",
+    backHome: "Back to home",
+    illustrationAlt: "Handshake illustration symbolizing end of session",
+  },
   forms: {
     searchPlaceholder: "Search games...",
     removeChipAria: "Remove",

@@ -146,10 +146,12 @@ describe("resolveRouteGuardRedirect", () => {
     assert.equal(resolveRouteGuardRedirect(unauthenticated, "/profile/"), "/");
     assert.equal(resolveRouteGuardRedirect(unauthenticated, "/room"), "/");
     assert.equal(resolveRouteGuardRedirect(unauthenticated, "/room/demo"), "/");
+    assert.equal(resolveRouteGuardRedirect(unauthenticated, "/finished"), "/");
     assert.equal(resolveRouteGuardRedirect(active, "/profile"), null);
     assert.equal(resolveRouteGuardRedirect(active, "/profile/"), null);
     assert.equal(resolveRouteGuardRedirect(active, "/room"), null);
     assert.equal(resolveRouteGuardRedirect(active, "/room/demo"), null);
+    assert.equal(resolveRouteGuardRedirect(active, "/finished"), null);
   });
 
   it("redirects unauthenticated and active users away from /suspended and /onboarding", () => {

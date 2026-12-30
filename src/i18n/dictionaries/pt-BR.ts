@@ -131,6 +131,16 @@ export const ptBR = {
         "Fluxo de denúncia e bloqueio será conectado na próxima etapa.",
     },
   },
+  finished: {
+    title: "Valeu por jogar junto!",
+    subtitleAvailable: "Esperamos que tenha rendido um ótimo duo.",
+    subtitleZeroTokens:
+      "Seu token foi usado nesta chamada. Adicione novos tokens quando quiser procurar outro duo.",
+    findAnotherDuo: "Buscar outro duo",
+    buyTokens: "Comprar tokens",
+    backHome: "Voltar ao início",
+    illustrationAlt: "Ilustração de aperto de mãos ao final da sessão",
+  },
   forms: {
     searchPlaceholder: "Buscar jogos...",
     removeChipAria: "Remover",
