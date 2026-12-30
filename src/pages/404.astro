@@ -1,15 +1,11 @@
 ---
-import Subtitle from "@atoms/Subtitle/Subtitle.astro";
-import BlockPages from "@templates/BlockPages/BlockPages.astro";
-import AstroLinkButton from "@atoms/AstroLinkButton/AstroLinkButton.astro";
+import Main from "@layouts/Main.astro";
+import { NotFoundView } from "@organisms/NotFoundView";
+
+const session = Astro.locals.session;
+const user = session?.status === "active" ? session.user : null;
 ---
 
-<BlockPages title="Boraduo - Página não encontrada">
-  <Subtitle subtitle="Parece que você está perdido, confie no mago !" />
-  <div>
-    <img src="/images/mage.svg" alt="você está perdido" />
-  </div>
-  <AstroLinkButton href="/" classes="max-w-[300px]">
-    Voltar a tela inicial
-  </AstroLinkButton>
-</BlockPages>
+<Main title="Boraduo - 404" header={false}>
+  <NotFoundView client:load user={user} />
+</Main>

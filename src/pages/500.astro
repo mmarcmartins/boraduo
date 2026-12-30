@@ -1,0 +1,11 @@
+---
+import Main from "@layouts/Main.astro";
+import { ServerErrorView } from "@organisms/ServerErrorView";
+
+const session = Astro.locals?.session;
+const user = session?.status === "active" ? session.user : null;
+---
+
+<Main title="Boraduo - 500" header={false}>
+  <ServerErrorView client:load user={user} />
+</Main>
