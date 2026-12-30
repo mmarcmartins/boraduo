@@ -1,5 +1,6 @@
 import type { AuthProvider, AuthSession } from "../../types.ts";
 import { isValidRoomCodeFormat, normalizeRoomCode } from "../home/games.ts";
+import { findTokenPack } from "../billing/catalog.ts";
 import { parseOnboardingPayload } from "../onboarding/schema.ts";
 import { parseProfileUpdatePayload } from "../profile/schema.ts";
 import {
@@ -672,5 +673,75 @@ export async function handleRoomReconnect(params: {
       return jsonResponse({ error: "rate_limited" }, 429);
     }
     return jsonResponse({ error: "room_reconnect_failed" }, 502);
+  }
+}
+
+export async function handleBillingCheckout(params: {
+  request: Request;
+  cookies: CookieStore;
+  env: AuthEnv;
+  client?: AuthClient;
+}): Promise<Response> {
+  const auth = await requireActiveSession({
+    cookies: params.cookies,
+    env: params.env,
+    client: params.client,
+    upstreamErrorCode: "checkout_failed",
+  });
+  if (!auth.ok) {
+    return auth.response;
+  }
+
+  let body: unknown;
+  try {
+    body = await params.request.json();
+  } catch {
+    return jsonResponse({ error: "invalid_json" }, 400);
+  }
+
+  const rawPackId =
+    typeof body === "object" && body !== null && !Array.isArray(body)
+      ? ((body as Record<string, unknown>).packId ??
+        (body as Record<string, unknown>).pack_id)
+      : null;
+  const pack = findTokenPack(rawPackId);
+  if (!pack) {
+    return jsonResponse({ error: "invalid_pack" }, 400);
+  }
+
+  try {
+    const result = await auth.client.createCheckoutSession(auth.token, pack.id);
+    return jsonResponse(result, 200);
+  } catch {
+    return jsonResponse({ error: "checkout_failed" }, 502);
+  }
+}
+
+export async function handleBillingOrderStatus(params: {
+  orderId: string;
+  cookies: CookieStore;
+  env: AuthEnv;
+  client?: AuthClient;
+}): Promise<Response> {
+  const auth = await requireActiveSession({
+    cookies: params.cookies,
+    env: params.env,
+    client: params.client,
+    upstreamErrorCode: "order_lookup_failed",
+  });
+  if (!auth.ok) {
+    return auth.response;
+  }
+
+  const trimmed = params.orderId.trim();
+  if (!trimmed) {
+    return jsonResponse({ error: "invalid_order_id" }, 400);
+  }
+
+  try {
+    const result = await auth.client.fetchOrderStatus(auth.token, trimmed);
+    return jsonResponse(result, 200);
+  } catch {
+    return jsonResponse({ error: "order_lookup_failed" }, 502);
   }
 }

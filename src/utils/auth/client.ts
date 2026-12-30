@@ -12,8 +12,12 @@ import type {
   ProfileUpdatePayload,
   QueueJoinResult,
   RoomReconnectResult,
+  StripeOrderStatusResult,
   SuspensionInfo,
+  TokenPackId,
+  CheckoutSessionResult,
 } from "../../types.ts";
+import { findTokenPack } from "../billing/catalog.ts";
 import { isValidRoomCodeFormat, normalizeRoomCode } from "../home/games.ts";
 import { canUnlinkProvider, normalizeLinkedAccounts } from "../profile/schema.ts";
 
@@ -91,6 +95,14 @@ export interface AuthClient {
   deleteAccount(token: string): Promise<void>;
   startQueue(token: string, gameIds: string[]): Promise<QueueJoinResult>;
   reconnectRoom(token: string, roomCode: string): Promise<RoomReconnectResult>;
+  createCheckoutSession(
+    token: string,
+    packId: TokenPackId,
+  ): Promise<CheckoutSessionResult>;
+  fetchOrderStatus(
+    token: string,
+    orderId: string,
+  ): Promise<StripeOrderStatusResult>;
   logout(token: string): Promise<void>;
 }
 
@@ -542,6 +554,69 @@ const devClient: AuthClient = {
       roomUrl: `/room/${encodeURIComponent(normalized)}`,
     };
   },
+  async createCheckoutSession(token, packId) {
+    const current = devSessionFromToken(token);
+    if (!current || current.status !== "active") {
+      throw new Error("Checkout requires an active session");
+    }
+    const pack = findTokenPack(packId);
+    if (!pack) {
+      throw new Error("Invalid token pack");
+    }
+    const orderId = `dev-order-${pack.id}`;
+    return {
+      orderId,
+      checkoutUrl: `/buy?checkout=return&order_id=${encodeURIComponent(orderId)}`,
+    };
+  },
+  async fetchOrderStatus(token, orderId) {
+    const current = devSessionFromToken(token);
+    if (!current || current.status !== "active") {
+      throw new Error("Order lookup requires an active session");
+    }
+    const baseTokens = current.user.tokens ?? 0;
+    const savedSeconds = current.user.savedSeconds ?? 0;
+    const normalized = orderId.trim();
+
+    if (normalized === "dev-order-fail") {
+      return {
+        orderId: normalized,
+        status: "failed",
+        tokensAdded: 0,
+        tokenBalance: baseTokens,
+        savedSeconds,
+      };
+    }
+    if (normalized === "dev-order-cancel") {
+      return {
+        orderId: normalized,
+        status: "cancelled",
+        tokensAdded: 0,
+        tokenBalance: baseTokens,
+        savedSeconds,
+      };
+    }
+    if (normalized === "dev-order-pending") {
+      return {
+        orderId: normalized,
+        status: "pending",
+        tokensAdded: 0,
+        tokenBalance: baseTokens,
+        savedSeconds,
+      };
+    }
+
+    const packId = normalized.replace(/^dev-order-/, "") as TokenPackId;
+    const pack = findTokenPack(packId);
+    const tokensAdded = pack?.tokens ?? 3;
+    return {
+      orderId: normalized,
+      status: "paid",
+      tokensAdded,
+      tokenBalance: baseTokens + tokensAdded,
+      savedSeconds,
+    };
+  },
   async logout() {},
 };
 
@@ -760,6 +835,69 @@ function httpClient(apiUrl: string): AuthClient {
           ? String(body.roomUrl ?? body.room_url)
           : `/room/${encodeURIComponent(resolvedCode)}`;
       return { roomCode: resolvedCode, roomUrl };
+    },
+    async createCheckoutSession(token, packId) {
+      const response = await fetch(endpoint("billing/checkout"), {
+        method: "POST",
+        headers: {
+          ...bearer(token),
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ pack_id: packId }),
+      });
+      if (!response.ok) {
+        throw new Error(`Checkout creation failed: ${response.status}`);
+      }
+      const body: unknown = await response.json();
+      const orderId =
+        isRecord(body) && typeof (body.orderId ?? body.order_id) === "string"
+          ? String(body.orderId ?? body.order_id)
+          : "";
+      const checkoutUrl =
+        isRecord(body) &&
+        typeof (body.checkoutUrl ?? body.checkout_url) === "string"
+          ? String(body.checkoutUrl ?? body.checkout_url)
+          : "";
+      if (!orderId || !checkoutUrl) {
+        throw new Error("Checkout creation returned an invalid payload");
+      }
+      return { orderId, checkoutUrl };
+    },
+    async fetchOrderStatus(token, orderId) {
+      const response = await fetch(
+        endpoint(`billing/orders/${encodeURIComponent(orderId)}`),
+        { headers: bearer(token) },
+      );
+      if (!response.ok) {
+        throw new Error(`Order status lookup failed: ${response.status}`);
+      }
+      const body: unknown = await response.json();
+      if (!isRecord(body)) {
+        throw new Error("Order status lookup returned an invalid payload");
+      }
+      const rawStatus = body.status;
+      const status =
+        rawStatus === "paid" ||
+        rawStatus === "failed" ||
+        rawStatus === "cancelled"
+          ? rawStatus
+          : "pending";
+      return {
+        orderId,
+        status,
+        tokensAdded:
+          typeof (body.tokensAdded ?? body.tokens_added) === "number"
+            ? Number(body.tokensAdded ?? body.tokens_added)
+            : 0,
+        tokenBalance:
+          typeof (body.tokenBalance ?? body.token_balance) === "number"
+            ? Number(body.tokenBalance ?? body.token_balance)
+            : 0,
+        savedSeconds:
+          typeof (body.savedSeconds ?? body.saved_seconds) === "number"
+            ? Number(body.savedSeconds ?? body.saved_seconds)
+            : 0,
+      };
     },
     async logout(token) {
       const response = await fetch(authEndpoint("logout"), {
