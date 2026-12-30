@@ -70,7 +70,9 @@ function guardUnauthenticatedPath(pathname: string): AuthRoute | null {
     path === "/profile" ||
     path.startsWith("/profile/") ||
     path === "/room" ||
-    path.startsWith("/room/")
+    path.startsWith("/room/") ||
+    path === "/tokens" ||
+    path.startsWith("/tokens/")
   ) {
     return "/";
   }

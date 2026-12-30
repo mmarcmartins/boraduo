@@ -45,6 +45,7 @@ export {
   handleQueueJoin,
   handleRoomReconnect,
   handleSessionMiddleware,
+  handleWalletGet,
   resolveRequestSession,
 } from "./server";
 export type { AuthEnv, CookieSetOptions, CookieStore } from "./server";
