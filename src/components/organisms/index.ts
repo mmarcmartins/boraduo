@@ -81,3 +81,14 @@ export {
   toHomeHeaderUser,
 } from "./LoggedInHome";
 export type { LoggedInHomeProps, PendingHomeAction } from "./LoggedInHome";
+
+export {
+  RoomExperience,
+  deriveCameraControlState,
+  deriveMatchButtonState,
+  deriveSwapButtonState,
+  isHudActiveMode,
+  isStageConnectionLost,
+  resolveRoomGames,
+} from "./RoomExperience";
+export type { RoomExperienceProps } from "./RoomExperience";
