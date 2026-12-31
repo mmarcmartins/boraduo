@@ -64,6 +64,7 @@ export class DevRoomTransport implements RoomTransport {
   private swapsRemaining: number;
   private partnerIndex = 0;
   private roomCode: string | null;
+  private readonly blockedPartnerIds = new Set<string>();
   private readonly sharedGames: GameItem[];
   private readonly autoPairDelayMs: number | null;
   private readonly customPartner?: RoomPartner;
@@ -97,10 +98,30 @@ export class DevRoomTransport implements RoomTransport {
   }
 
   private currentPartner(): RoomPartner {
-    if (this.customPartner && this.partnerIndex === 0) {
+    if (
+      this.customPartner &&
+      this.partnerIndex === 0 &&
+      !this.blockedPartnerIds.has(this.customPartner.id)
+    ) {
       return this.customPartner;
     }
-    return ROTATION_PARTNERS[this.partnerIndex % ROTATION_PARTNERS.length];
+    for (let offset = 0; offset < ROTATION_PARTNERS.length; offset += 1) {
+      const candidate =
+        ROTATION_PARTNERS[
+          (this.partnerIndex + offset) % ROTATION_PARTNERS.length
+        ];
+      if (!this.blockedPartnerIds.has(candidate.id)) {
+        return candidate;
+      }
+    }
+    return {
+      id: `partner-fresh-${this.partnerIndex + 1}`,
+      nickname: "Nox",
+      avatarKey: "initials",
+      cameraEnabled: false,
+      speaking: false,
+      contacts: { discord: "@nox_duo" },
+    };
   }
 
   private pairNow(): void {
@@ -189,6 +210,52 @@ export class DevRoomTransport implements RoomTransport {
           phase: this.roomCode ? "active" : "searching",
         });
         break;
+
+      case "safety:report": {
+        const { partnerId, leaveAfter } = event.payload;
+        if (this.blockedPartnerIds.has(partnerId)) {
+          return;
+        }
+        this.blockedPartnerIds.add(partnerId);
+        this.partnerIndex += 1;
+        this.roomCode = null;
+        this.clearTimers();
+        this.emit({
+          type: "safety:blocked_ack",
+          action: "report",
+          leaveAfter,
+        });
+        if (!leaveAfter && this.autoPairDelayMs !== null) {
+          this.schedule(
+            () => this.pairNow(),
+            Math.max(this.autoPairDelayMs, 1400),
+          );
+        }
+        break;
+      }
+
+      case "safety:block": {
+        const { partnerId } = event.payload;
+        if (this.blockedPartnerIds.has(partnerId)) {
+          return;
+        }
+        this.blockedPartnerIds.add(partnerId);
+        this.partnerIndex += 1;
+        this.roomCode = null;
+        this.clearTimers();
+        this.emit({
+          type: "safety:blocked_ack",
+          action: "block",
+          leaveAfter: false,
+        });
+        if (this.autoPairDelayMs !== null) {
+          this.schedule(
+            () => this.pairNow(),
+            Math.max(this.autoPairDelayMs, 1400),
+          );
+        }
+        break;
+      }
 
       case "room:leave":
         this.clearTimers();

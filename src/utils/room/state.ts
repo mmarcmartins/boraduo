@@ -4,12 +4,44 @@ import type {
   RoomPhase,
   RoomServerEvent,
   RoomSessionState,
+  SafetyReportPayload,
+  SafetyReportReason,
 } from "../../types";
 
 export const DEFAULT_SESSION_SECONDS = 1200;
 export const DEFAULT_MAX_SWAPS = 10;
 export const DEFAULT_MAX_RECONNECT_ATTEMPTS = 5;
 export const QUEUE_EXPAND_THRESHOLD_SECONDS = 120;
+export const SAFETY_DETAILS_MAX_LENGTH = 500;
+
+export const SAFETY_REPORT_REASONS: readonly SafetyReportReason[] = [
+  "offense_disrespect",
+  "harassment_inappropriate",
+  "spam_promotion",
+  "wrong_age_bracket",
+  "other",
+];
+
+export function validateSafetyReportPayload(input: {
+  partnerId: string;
+  reason: SafetyReportReason | null;
+  details?: string;
+  leaveAfter?: boolean;
+}): SafetyReportPayload | null {
+  if (!input.partnerId.trim() || !input.reason) {
+    return null;
+  }
+  if (!SAFETY_REPORT_REASONS.includes(input.reason)) {
+    return null;
+  }
+  const trimmedDetails = input.details?.trim().slice(0, SAFETY_DETAILS_MAX_LENGTH);
+  return {
+    partnerId: input.partnerId.trim(),
+    reason: input.reason,
+    ...(trimmedDetails ? { details: trimmedDetails } : {}),
+    leaveAfter: Boolean(input.leaveAfter),
+  };
+}
 
 export function isMinorUser(user: Pick<AuthUser, "age">): boolean {
   return typeof user.age === "number" && user.age < 18;
@@ -316,10 +348,30 @@ export function reduceRoomState(
         audioQuality: event.quality,
       };
 
+    case "safety:blocked_ack": {
+      const shouldEnd = event.leaveAfter || state.remainingSeconds <= 0;
+      return {
+        ...state,
+        phase: shouldEnd ? "ended" : "post_block",
+        roomCode: null,
+        partner: null,
+        matchStatus: "idle",
+        matchedContacts: null,
+        timerRunning: false,
+        webrtcConnected: false,
+        waitSeconds: 0,
+        expandSuggestionVisible: false,
+        lastSafetyAction: event.action,
+      };
+    }
+
+    case "account:suspended":
     case "call:ended":
       return {
         ...state,
         phase: "ended",
+        partner: null,
+        matchedContacts: null,
         timerRunning: false,
         webrtcConnected: false,
       };

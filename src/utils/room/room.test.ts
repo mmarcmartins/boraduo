@@ -6,6 +6,8 @@ import {
   DEFAULT_SESSION_SECONDS,
   DevRoomTransport,
   QUEUE_EXPAND_THRESHOLD_SECONDS,
+  SAFETY_DETAILS_MAX_LENGTH,
+  SAFETY_REPORT_REASONS,
   canEnableCamera,
   canSwapDuo,
   createInitialRoomState,
@@ -14,6 +16,7 @@ import {
   isMinorUser,
   reduceRoomState,
   shouldConsumeTokenOnLeave,
+  validateSafetyReportPayload,
 } from "./index.ts";
 
 const GAMES: GameItem[] = [
@@ -242,5 +245,105 @@ describe("DevRoomTransport and SSR media safety", () => {
     assert.deepEqual(snap.audioInputs, []);
     assert.deepEqual(snap.videoInputs, []);
     assert.equal(snap.supportsOutputSelection, false);
+  });
+});
+
+describe("community safety (RF10 / FLUXO 11B)", () => {
+  it("validates report reasons and clamps optional details to 500 chars", () => {
+    assert.equal(SAFETY_REPORT_REASONS.length, 5);
+    assert.equal(
+      validateSafetyReportPayload({ partnerId: "p1", reason: null }),
+      null,
+    );
+    const valid = validateSafetyReportPayload({
+      partnerId: "  p1  ",
+      reason: "offense_disrespect",
+      details: `  ${"x".repeat(600)}  `,
+      leaveAfter: true,
+    });
+    assert.ok(valid);
+    assert.equal(valid.partnerId, "p1");
+    assert.equal(valid.reason, "offense_disrespect");
+    assert.equal(valid.details?.length, SAFETY_DETAILS_MAX_LENGTH);
+    assert.equal(valid.leaveAfter, true);
+  });
+
+  it("discards contacts, pauses timer, preserves swaps, and transitions to post_block or ended", () => {
+    let state = createInitialRoomState({
+      user: { age: 24, savedSeconds: 900 },
+      selectedGames: GAMES,
+      swapsRemaining: 7,
+    });
+    state = reduceRoomState(state, {
+      type: "match:found",
+      roomCode: "BD-9K4M2P",
+      partner: PARTNER,
+      sharedGames: [GAMES[0]],
+    });
+    state = reduceRoomState(state, {
+      type: "call:started",
+      remainingSeconds: 900,
+    });
+    state = reduceRoomState(state, {
+      type: "match:mutual",
+      contacts: { discord: "@kael_gg", steam: "kael_fps" },
+    });
+
+    const postBlock = reduceRoomState(state, {
+      type: "safety:blocked_ack",
+      action: "block",
+      leaveAfter: false,
+    });
+    assert.equal(postBlock.phase, "post_block");
+    assert.equal(postBlock.partner, null);
+    assert.equal(postBlock.matchedContacts, null);
+    assert.equal(postBlock.timerRunning, false);
+    assert.equal(postBlock.swapsRemaining, 7);
+    assert.equal(postBlock.lastSafetyAction, "block");
+
+    const leaveAfter = reduceRoomState(state, {
+      type: "safety:blocked_ack",
+      action: "report",
+      leaveAfter: true,
+    });
+    assert.equal(leaveAfter.phase, "ended");
+    assert.equal(leaveAfter.swapsRemaining, 7);
+  });
+
+  it("excludes blocked partners permanently and handles duplicate block/report idempotently in DevRoomTransport", async () => {
+    const events: RoomServerEvent[] = [];
+    const transport = new DevRoomTransport({
+      initialRoomCode: "BD-9K4M2P",
+      sharedGames: GAMES,
+      autoPairDelayMs: null,
+      initialSwapsRemaining: 7,
+    });
+    const disconnect = transport.connect((ev) => events.push(ev));
+
+    const firstPartnerId =
+      events[0]?.type === "match:found" ? events[0].partner.id : "";
+    assert.ok(firstPartnerId);
+
+    await transport.send({
+      type: "safety:block",
+      payload: { partnerId: firstPartnerId },
+    });
+    // Duplicate block for the same partner is ignored (idempotent)
+    await transport.send({
+      type: "safety:block",
+      payload: { partnerId: firstPartnerId },
+    });
+
+    const ackEvents = events.filter((e) => e.type === "safety:blocked_ack");
+    assert.equal(ackEvents.length, 1);
+
+    // Reconnecting/re-pairing must never return the blocked partner
+    await transport.send({ type: "room:reconnect", roomCode: "BD-7X2N8Q" });
+    const latestMatch = [...events]
+      .reverse()
+      .find((e) => e.type === "match:found");
+    assert.ok(latestMatch && latestMatch.type === "match:found");
+    assert.ok(latestMatch.partner.id !== firstPartnerId);
+    disconnect();
   });
 });

@@ -132,6 +132,47 @@ export const en: TranslationDictionary = {
       reportPendingToast:
         "Report and block flow will be wired in the next epic.",
     },
+    safety: {
+      tabReport: "Report player",
+      tabBlock: "Block player",
+      reportTitle: "Report player",
+      reportSubtitle:
+        "We block immediately, find you another duo, and our team reviews.",
+      reasonsLabel: "Report reason",
+      reasons: {
+        offense_disrespect: "Insults or disrespect",
+        harassment_inappropriate: "Harassment or inappropriate speech",
+        spam_promotion: "Spam or self-promotion",
+        wrong_age_bracket: "Incorrect age group",
+        other: "Other reason",
+      },
+      detailsLabel: "Want to share what happened? (optional)",
+      detailsPlaceholder: "Briefly describe what happened...",
+      leaveAfterLabel: "I prefer to leave the room instead of finding another duo",
+      cancelAction: "Cancel",
+      submitReportAction: "Submit report",
+      submittingReportAction: "Submitting report...",
+      blockTitle: "Block {nickname}?",
+      blockDescription:
+        "You will never be matched again and we will find another duo for you.",
+      confirmBlockAction: "Block player",
+      blockingAction: "Blocking...",
+      toastReportSent:
+        "✓ Report submitted. We blocked this player and are finding another duo.",
+      toastPlayerBlocked:
+        "✓ Player blocked. Finding another duo for you.",
+      postBlockBanner:
+        "Player blocked. Finding another duo for you at no cost.",
+      postBlockChipDesktop: "Free swap • Your swap limit was preserved",
+      postBlockChipMobile: "Free swap • {remaining}/{max} kept",
+      postBlockTitle: "Finding another duo for you...",
+      postBlockBody:
+        "We blocked the previous player — you will never be matched again.",
+      postBlockPausedBox:
+        "Your timer is paused while we connect someone new.",
+      postBlockFooter:
+        "Your {remaining}/{max} swaps were preserved • Your next duo joins this room directly",
+    },
   },
   forms: {
     searchPlaceholder: "Search games...",

@@ -97,9 +97,30 @@ export type RoomPhase =
   | "active"
   | "partner_rotated"
   | "partner_disconnected"
+  | "post_block"
   | "reconnecting"
   | "offline"
   | "ended";
+
+export type SafetyReportReason =
+  | "offense_disrespect"
+  | "harassment_inappropriate"
+  | "spam_promotion"
+  | "wrong_age_bracket"
+  | "other";
+
+export type SafetyActionKind = "report" | "block";
+
+export interface SafetyReportPayload {
+  partnerId: string;
+  reason: SafetyReportReason;
+  details?: string;
+  leaveAfter: boolean;
+}
+
+export interface SafetyBlockPayload {
+  partnerId: string;
+}
 
 export type RoomMatchStatus = "idle" | "liked" | "matched";
 
@@ -141,6 +162,7 @@ export interface RoomSessionState {
   muted: boolean;
   cameraEnabled: boolean;
   isMinor: boolean;
+  lastSafetyAction?: SafetyActionKind | null;
 }
 
 export type RoomClientEvent =
@@ -152,7 +174,9 @@ export type RoomClientEvent =
   | { type: "room:spin" }
   | { type: "room:leave" }
   | { type: "camera:toggle"; enabled: boolean }
-  | { type: "connection:retry" };
+  | { type: "connection:retry" }
+  | { type: "safety:report"; payload: SafetyReportPayload }
+  | { type: "safety:block"; payload: SafetyBlockPayload };
 
 export type RoomServerEvent =
   | { type: "queue:tick"; waitSeconds: number }
@@ -181,6 +205,12 @@ export type RoomServerEvent =
   | { type: "connection:offline" }
   | { type: "connection:restored"; phase?: "searching" | "active" }
   | { type: "audio:quality"; quality: RoomAudioQuality }
+  | {
+      type: "safety:blocked_ack";
+      action: SafetyActionKind;
+      leaveAfter: boolean;
+    }
+  | { type: "account:suspended" }
   | { type: "call:ended"; reason: "timeout" | "left" | "cancelled" };
 
 export interface RoomTransport {
